@@ -458,3 +458,21 @@
 .dark .hero-float b { color: #e7e5f0; }
 .dark .hero-metrics div { border-color: #403e4c; }
 .dark .hero-float { background: #292833; border-color: #4a465d; color: #c5baff; }
+
+
+/* Keep the entire landing canvas dark, including transparent gaps and FAQ. */
+.dark .tf-landing {
+  background: #181821;
+  color: #edeef5;
+}
+.dark .landing-faq {
+  background: #181821;
+  color: #edeef5;
+}
+.dark .landing-faq-row {
+  background: transparent;
+  border-top-color: #373744;
+}
+.dark .landing-faq-row:hover {
+  color: #d1caff;
+}
