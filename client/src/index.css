@@ -476,3 +476,13 @@
 .dark .landing-faq-row:hover {
   color: #d1caff;
 }
+
+.dark .landing-final .landing-cta {
+  background: linear-gradient(135deg, #806cf4, #654edb);
+  border-color: #6c55e0;
+  color: #fff;
+}
+.dark .landing-final .landing-cta:hover {
+  background: linear-gradient(135deg, #7562e5, #5d45cd);
+  border-color: #5d45cd;
+}
