@@ -345,7 +345,11 @@
 .dark .landing-platform-note { color: #b3b1c1; }
 .dark .landing-platform-card strong { color: #e9e7f3; }
 .dark .landing-platform-card small { color: #b2b0c0; }
-.dark .landing-platform-icon { background: #2b2a36; }
+.dark .landing-platform-card .landing-platform-icon {
+  background: #343340;
+  border: 1px solid #4b4958;
+  color: var(--platform-dark-color, #f4f6fc);
+}
 .dark .landing-platform-status { background: #38334f; color: #d0caff; }
 .dark .landing-platform-status.is-upcoming { background: #40372d; color: #edc991; }
 .dark .landing-proof,

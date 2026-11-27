@@ -22,6 +22,16 @@ export const SOCIAL_PLATFORM_COLORS: Record<SocialPlatform, string> = {
   LinkedIn: "#0A66C2",
 };
 
+export const SOCIAL_PLATFORM_DARK_COLORS: Record<SocialPlatform, string> = {
+  Instagram: "#FF6B9B",
+  Facebook: "#76A9FF",
+  TikTok: "#F4F6FC",
+  YouTube: "#FF6670",
+  Threads: "#F4F6FC",
+  X: "#F4F6FC",
+  LinkedIn: "#65B7FF",
+};
+
 const SIMPLE_ICONS = {
   Instagram: siInstagram,
   Facebook: siFacebook,
