@@ -423,3 +423,38 @@
 .dark .tf-simple-stats article small,
 .dark .tf-simple-action small { color: #aaa8b9; }
 .dark .tf-simple-hero-mark { background: #302e3f; color: #b7adff; }
+
+
+/* Video-verified landing-page fixes: specificity, card edges and mock dashboard glare. */
+.dark .landing-platform-card .landing-platform-status {
+  background: #403a63;
+  border: 1px solid #625991;
+  color: #eeeaff;
+}
+.dark .landing-platform-card .landing-platform-status.is-upcoming {
+  background: #493d2d;
+  border-color: #69563a;
+  color: #ffe0ad;
+}
+.dark .landing-plan:not(.popular) {
+  background: #24242f;
+  border-color: #5a5868;
+  box-shadow: 0 0 0 1px rgba(198, 195, 220, .12);
+}
+.dark .landing-faq .landing-section-heading h2,
+.dark .landing-faq .landing-section-heading h2 em { color: #f2f1f8; }
+.dark .landing-faq-row small { color: #c4c2d1; }
+.dark .landing-footer a { color: #dedce8; }
+.dark .hero-dashboard {
+  background: #22222d;
+  border-color: #4a465d;
+  color: #edeef5;
+}
+.dark .hero-window-bar { border-bottom-color: #3b3948; color: #b8b6c6; }
+.dark .hero-mini-sidebar { border-right-color: #3b3948; }
+.dark .hero-mini-sidebar i { background: #454352; }
+.dark .hero-main h3,
+.dark .hero-metrics b,
+.dark .hero-float b { color: #e7e5f0; }
+.dark .hero-metrics div { border-color: #403e4c; }
+.dark .hero-float { background: #292833; border-color: #4a465d; color: #c5baff; }
