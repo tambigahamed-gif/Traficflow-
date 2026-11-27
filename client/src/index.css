@@ -328,3 +328,79 @@
 @media (max-width: 640px) {
   .dark .landing-nav nav { background: #22222d; border-color: #373744; }
 }
+
+
+/* Dark theme contrast repair — preserve readable foregrounds on dark surfaces. */
+.dark .landing-brand,
+.dark .landing-nav nav a:not(.landing-cta),
+.dark .landing-footer a { color: #d1cfde; }
+.dark .landing-brand > span > span { color: #a99cff; }
+.dark .landing-nav nav a:hover,
+.dark .landing-nav .landing-login:hover,
+.dark .landing-footer a:hover { color: #ffffff; }
+.dark .landing-platforms-heading h2,
+.dark .landing-platforms-heading h2 em { color: #eeedf8; }
+.dark .landing-platforms-heading h2 em { color: #aa9fff; }
+.dark .landing-platforms-heading p,
+.dark .landing-platform-note { color: #b3b1c1; }
+.dark .landing-platform-card strong { color: #e9e7f3; }
+.dark .landing-platform-card small { color: #b2b0c0; }
+.dark .landing-platform-icon { background: #2b2a36; }
+.dark .landing-platform-status { background: #38334f; color: #d0caff; }
+.dark .landing-platform-status.is-upcoming { background: #40372d; color: #edc991; }
+.dark .landing-proof,
+.dark .landing-proof b { color: #b4b2c1; }
+.dark .landing-plan > strong { color: #eeedf8; }
+.dark .landing-plan > strong small,
+.dark .landing-faq-row small,
+.dark .landing-footer small { color: #aaa8b9; }
+.dark .link-showcase-copy p,
+.dark .link-showcase-copy li { color: #c0bece; }
+.dark .link-pages-app { background: #181821; color: #edeef5; }
+.dark .link-pages-header { background: #20202a; border-color: #373744; color: #edeef5; }
+.dark .link-pages-back { color: #c2c0cf; }
+.dark .link-pages-list,
+.dark .link-editor-card,
+.dark .link-analytics-card { background: #22222d; border-color: #373744; color: #e5e3ef; }
+.dark .link-pages-list-head,
+.dark .link-editor-subhead { border-color: #373744; }
+.dark .link-page-row { color: #d0cedd; border-color: #373744; }
+.dark .link-page-row.active { background: #343047; }
+.dark .link-page-row small,
+.dark .link-editor-subhead > span,
+.dark .link-pages-empty { color: #aaa8b9; }
+.dark .link-editor-card label { color: #c6c4d2; }
+.dark .link-editor-card input,
+.dark .link-editor-card textarea,
+.dark .slug-input { background: #292833; border-color: #403e4c; color: #e7e5f0; }
+.dark .link-builder-row,
+.dark .link-analytics-grid > div { background: #292833; border-color: #3b3948; }
+.dark .link-pages-body .panel-heading,
+.dark .link-pages-body .link-editor-head h2,
+.dark .link-editor-subhead h3 { color: #e7e5f0; }
+.dark .link-analytics-grid span { color: #aaa8b9; }
+.dark .account-detail-hero,
+.dark .account-detail-grid > div { background: #292833; border-color: #3b3948; }
+.dark .account-detail-hero h3,
+.dark .account-detail-grid b,
+.dark .account-stats b { color: #e5e3ef; }
+.dark .account-detail-hero p,
+.dark .account-detail-grid span,
+.dark .account-ident span:not(.platform-mark),
+.dark .account-stats small,
+.dark .account-last-sync { color: #aaa8b9; }
+.dark .niche-tag { background: #302f3a; color: #c6c4d2; }
+.dark .settings-field,
+.dark .integration-row { border-color: #373744; }
+.dark .settings-field span,
+.dark .settings-card > p,
+.dark .security-list > span { color: #b2b0c0; }
+.dark .settings-field b,
+.dark .integration-row > b { color: #e2e0ed; }
+.dark .tf-readonly { background: #292833; color: #c5c3d1; }
+.dark .tf-onboarding-step { color: #b3b1c0; }
+.dark .tf-mode-card > small,
+.dark .tf-mode-card p { color: #b7b5c5; }
+.dark .tf-platform-choice.selected { background: #343047; border-color: #7869dc; color: #e2defe; }
+.dark .tf-onboarding-note { background: #26332e; border-color: #394b40; color: #b8cebf; }
+.dark .tf-info-banner b { color: #e0deeb; }
