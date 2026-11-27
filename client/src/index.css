@@ -404,3 +404,22 @@
 .dark .tf-platform-choice.selected { background: #343047; border-color: #7869dc; color: #e2defe; }
 .dark .tf-onboarding-note { background: #26332e; border-color: #394b40; color: #b8cebf; }
 .dark .tf-info-banner b { color: #e0deeb; }
+
+
+/* Follow-up: profile metadata, retired cards and remaining dark-mode form controls. */
+.dark .account-workspace-label { color: #b7b5c5; }
+.dark .account-card-retired { opacity: 1; border-color: #4a4857; }
+.dark .account-card-foot { color: #c1bfce; }
+.dark .account-card-foot .btn-small { background: #292833; border-color: #424150; color: #d1caff; }
+.dark .account-last-sync { border-top-color: #373744; color: #aaa8b9; }
+.dark .account-last-sync button { color: #b6aaff; }
+.dark .account-card-foot .switch { background: #4b4958; }
+.dark .account-card-foot .switch.on { background: #7969e5; }
+.dark .link-add-row input { background: #292833; border-color: #403e4c; color: #e7e5f0; }
+.dark .link-add-row input::placeholder { color: #9997a9; }
+.dark .slug-input span { color: #b2b0c0; }
+.dark .link-page-row-avatar { background: #343047; color: #d3cdfb; }
+.dark .tf-simple-stats article span { color: #b2b0c0; }
+.dark .tf-simple-stats article small,
+.dark .tf-simple-action small { color: #aaa8b9; }
+.dark .tf-simple-hero-mark { background: #302e3f; color: #b7adff; }
