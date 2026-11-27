@@ -480,7 +480,7 @@
 .dark .landing-final .landing-cta {
   background: linear-gradient(135deg, #806cf4, #654edb);
   border-color: #6c55e0;
-  color: #fff;
+  color: #fff !important;
 }
 .dark .landing-final .landing-cta:hover {
   background: linear-gradient(135deg, #7562e5, #5d45cd);
