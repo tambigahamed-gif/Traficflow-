@@ -2,6 +2,21 @@
 -- ou si la fonction a été retirée du projet. Aucun tarif ni aucune donnée n'est modifié.
 begin;
 
+-- Prérequis du RPC : la fonction figure dans 0012, mais peut aussi manquer sur
+-- une base partiellement migrée. Sa recréation ne modifie aucune donnée.
+create or replace function private.effective_plan(p_workspace_id uuid)
+returns public.subscription_plans language sql stable security definer set search_path = '' as $$
+  select sp.* from public.subscription_plans sp
+  where sp.code = coalesce((
+    select case
+      when s.status = 'active' then s.plan_code
+      when s.status = 'trialing' and s.trial_ends_at > now() then s.plan_code
+      when s.status = 'past_due' and s.grace_ends_at > now() then s.plan_code
+      else 'free' end
+    from public.subscriptions s where s.workspace_id = p_workspace_id), 'free');
+$$;
+revoke all on function private.effective_plan(uuid) from public, anon, authenticated;
+
 create or replace function public.trafficflow_get_usage_v3(p_workspace_id uuid)
 returns table(
   plan_code text, plan_name text, price_usd numeric, subscription_status text, trial_ends_at timestamptz, renews_at timestamptz,
