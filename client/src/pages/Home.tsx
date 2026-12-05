@@ -128,7 +128,8 @@ export default function Home() {
   const activeNav = navigation.find(item => item.id === view) ?? navigation[0];
   const aiProviderStatus = trpc.content.providers.useQuery(undefined, { enabled: isAuthenticated && view === "assistants", retry: false });
   useEffect(() => {
-    if (!isNavigationVisible(mode, view)) setLocation("/dashboard");
+    const directFeatureRoute = view === "intelligence" || view === "business";
+    if (!isNavigationVisible(mode, view) && !directFeatureRoute) setLocation("/dashboard");
   }, [mode, view, setLocation]);
   const refresh = useCallback(async () => {
     setWorkspaceRefresh(value => value + 1);

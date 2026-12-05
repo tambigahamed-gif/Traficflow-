@@ -37,7 +37,9 @@ function Router() {
       <Route path="/interactions" component={Home} />
       <Route path="/assistants" component={Home} />
       <Route path="/analytics" component={Home} />
+      <Route path="/intelligence" component={Home} />
       <Route path="/equipe" component={Home} />
+      <Route path="/business" component={Home} />
       <Route path="/abonnement" component={Home} />
       <Route path="/automatisations" component={Home} />
       <Route path="/notifications" component={Home} />
