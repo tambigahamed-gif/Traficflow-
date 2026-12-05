@@ -283,11 +283,14 @@ export type Database = {
       }
       media: {
         Row: {
+          byte_size: number | null
           created_at: string
           created_by: string | null
           folder_id: string | null
           id: number
+          mime_type: string | null
           media_type: string
+          original_name: string | null
           source_url: string | null
           storage_path: string | null
           tags: string
@@ -296,11 +299,14 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          byte_size?: number | null
           created_at?: string
           created_by?: string | null
           folder_id?: string | null
           id?: number
+          mime_type?: string | null
           media_type?: string
+          original_name?: string | null
           source_url?: string | null
           storage_path?: string | null
           tags?: string
@@ -309,11 +315,14 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          byte_size?: number | null
           created_at?: string
           created_by?: string | null
           folder_id?: string | null
           id?: number
+          mime_type?: string | null
           media_type?: string
+          original_name?: string | null
           source_url?: string | null
           storage_path?: string | null
           tags?: string

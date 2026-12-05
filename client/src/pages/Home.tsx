@@ -22,6 +22,8 @@ import BusinessView from "@/components/business/BusinessView";
 import IntelligenceView from "@/components/intelligence/IntelligenceView";
 import HelpCenter from "@/components/HelpCenter";
 import { AI_GENERATION_TASK_LABELS, type AiGenerationTask } from "@shared/ai";
+import { MediaLibraryGrid } from "@/components/MediaLibraryGrid";
+import { uploadMediaResumable, validateMediaFile } from "@/lib/media-upload";
 
 type View = "dashboard" | "accounts" | "content" | "link-pages" | "calendar" | "posts" | "interactions" | "assistants" | "analytics" | "intelligence" | "automations" | "team" | "business" | "notifications" | "billing" | "settings";
 type LegacyView = View | "subscriptions";
@@ -111,10 +113,12 @@ export default function Home() {
   const [assistantSettingsOpen, setAssistantSettingsOpen] = useState(false);
   const [assistantSettings, setAssistantSettings] = useState({ tone: "Authentique", language: "Français", style: "Clair, chaleureux et utile", audience: "Communauté intéressée par la niche", rules: "", permission: "suggestions" as "suggestions" | "preparation" | "automation" | "replies" });
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [libraryFolder, setLibraryFolder] = useState("all");
   const [libraryAccount, setLibraryAccount] = useState("all");
   const [libraryCreator, setLibraryCreator] = useState("all");
   const [libraryType, setLibraryType] = useState("all");
+  const [linkPageMediaIds, setLinkPageMediaIds] = useState<number[] | null>(null);
   const [mediaLinks, setMediaLinks] = useState<Record<number,string>>({});
   const [selectedMediaId, setSelectedMediaId] = useState(0);
   const [mediaLinkBusy, setMediaLinkBusy] = useState(false);
@@ -167,6 +171,23 @@ export default function Home() {
     void fetchWorkspaceSnapshot(workspaceId, canManage).then(result => { if (live) { setSnapshot(result); setSnapshotLoading(false); } }).catch(error => { if (live) { setSnapshot(emptyWorkspaceSnapshot()); setSnapshotLoading(false); toast.error(error instanceof Error ? error.message : "Chargement du Workspace impossible"); } });
     return () => { live = false; };
   }, [isAuthenticated, workspaceId, canManage, workspaceRefresh]);
+
+  useEffect(() => {
+    if (!workspaceId || view !== "content") return;
+    let live = true;
+    setLinkPageMediaIds(null);
+    void (supabase as any).from("link_page_media").select("media_id").eq("workspace_id", workspaceId)
+      .then(({ data, error }: { data: { media_id: number }[] | null; error: { message: string } | null }) => {
+        if (!live) return;
+        if (error) {
+          setLinkPageMediaIds(null);
+          toast.error("Impossible de vérifier les médias des Link Pages. La suppression reste verrouillée; vérifiez la migration 0023 et les droits RLS.");
+          return;
+        }
+        setLinkPageMediaIds(Array.from(new Set((data ?? []).map(row => row.media_id))));
+      });
+    return () => { live = false; };
+  }, [workspaceId, view]);
 
   useEffect(() => {
     if (!isAuthenticated || !inviteToken || attemptedInvite.current === inviteToken) return;
@@ -275,19 +296,36 @@ export default function Home() {
     if (error) toast.error(error.message); else { toast.success("Publication supprimée"); await refreshSnapshotOnly(); }
   }
   async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; if (!file || !workspaceId || !user) return;
-    if (file.size > 10 * 1024 * 1024) { toast.error("Taille maximum : 10 Mo"); event.target.value = ""; return; }
-    if (!["image/jpeg", "image/png", "image/webp", "video/mp4"].includes(file.type)) { toast.error("Formats acceptés : JPG, PNG, WebP ou MP4"); event.target.value = ""; return; }
-    setUploading(true); setUploadLabel(file.name);
-    const path = `${workspaceId}/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const uploaded = await supabase.storage.from("trafficflow-media").upload(path, file, { contentType: file.type, upsert: false });
-    if (uploaded.error) { setUploading(false); toast.error(uploaded.error.message); event.target.value = ""; return; }
-    const inserted = await supabase.from("media").insert({ workspace_id: workspaceId, title: file.name.replace(/\.[^.]+$/, ""), media_type: file.type.startsWith("video/") ? "video" : "image", storage_path: path, created_by: user.id }).select("id").single();
-    if (inserted.error) {
-      await supabase.storage.from("trafficflow-media").remove([path]);
-      toast.error(inserted.error.message);
-    } else { toast.success("Média ajouté au Workspace"); await refreshSnapshotOnly(); }
-    setUploading(false); setUploadLabel(""); event.target.value = "";
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file || !workspaceId || !user) return;
+    const validation = validateMediaFile(file);
+    if (validation) { toast.error(validation); input.value = ""; return; }
+    setUploading(true); setUploadProgress(0); setUploadLabel(file.name);
+    let path: string | null = null;
+    try {
+      path = await uploadMediaResumable(file, workspaceId, user.id, setUploadProgress);
+      const { error } = await supabase.from("media").insert({
+        workspace_id: workspaceId,
+        title: file.name.replace(/\.[^.]+$/, "").slice(0, 240),
+        media_type: file.type.startsWith("video/") ? "video" : "image",
+        storage_path: path,
+        byte_size: file.size,
+        mime_type: file.type,
+        original_name: file.name.slice(0, 240),
+        created_by: user.id,
+      });
+      if (error) {
+        await supabase.storage.from("trafficflow-media").remove([path]);
+        throw error;
+      }
+      toast.success("Média ajouté au Workspace");
+      await refreshSnapshotOnly();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Échec du téléversement. Réessayez.");
+    } finally {
+      setUploading(false); setUploadLabel(""); setUploadProgress(0); input.value = "";
+    }
   }
   async function updateMediaTags(id: number, current: string) {
     const tags = window.prompt("Tags séparés par des virgules", current); if (tags === null) return;
@@ -308,10 +346,38 @@ export default function Home() {
     if (result.error) toast.error(result.error.message); else { toast.success(link ? "Compte retiré" : "Contenu lié au compte"); setMediaLinks(prev => ({ ...prev, [mediaId]: "" })); await refreshSnapshotOnly(); }
   }
   async function removeMedia(id: number) {
-    if (!window.confirm("Retirer ce média du Workspace ?")) return;
+    if (linkPageMediaIds === null) { toast.error("Les références des Link Pages ne sont pas vérifiées; suppression verrouillée."); return; }
     const item = snapshot.media.find(row => row.id === id); if (!item) return;
+    const usedByPost = snapshot.posts.some(post => post.media_id === id);
+    if (usedByPost || linkPageMediaIds.includes(id)) { toast.error("Ce média est utilisé par une publication ou une Link Page et ne peut pas être supprimé."); return; }
+    if (!window.confirm(`Retirer « ${item.title} » du Workspace ?`)) return;
     const { error } = await supabase.from("media").delete().eq("workspace_id", workspaceId).eq("id", id);
-    if (error) toast.error(error.message); else { if (item.storage_path) await supabase.storage.from("trafficflow-media").remove([item.storage_path]); toast.success("Média retiré"); await refreshSnapshotOnly(); }
+    if (error) toast.error(error.message.includes("media_in_use") ? "Ce média est utilisé par une publication ou une Link Page." : error.message);
+    else {
+      if (item.storage_path) {
+        const storageResult = await supabase.storage.from("trafficflow-media").remove([item.storage_path]);
+        if (storageResult.error) toast.error(`Média retiré de la bibliothèque, mais le fichier Storage reste à nettoyer : ${storageResult.error.message}`);
+        else toast.success("Média retiré");
+      } else toast.success("Média retiré");
+      await refreshSnapshotOnly();
+    }
+  }
+  async function removeMediaMany(ids: number[]) {
+    if (linkPageMediaIds === null) { toast.error("Les références des Link Pages ne sont pas vérifiées; suppression verrouillée."); return; }
+    const items = snapshot.media.filter(item => ids.includes(item.id));
+    const safeItems = items.filter(item => !snapshot.posts.some(post => post.media_id === item.id) && !linkPageMediaIds.includes(item.id));
+    if (!safeItems.length) { toast.error("Aucun média non utilisé à supprimer."); return; }
+    let removed = 0;
+    for (const item of safeItems) {
+      const { error } = await supabase.from("media").delete().eq("workspace_id", workspaceId).eq("id", item.id);
+      if (error) { toast.error(error.message.includes("media_in_use") ? `« ${item.title} » est encore référencé et a été conservé.` : error.message); continue; }
+      if (item.storage_path) {
+        const storageResult = await supabase.storage.from("trafficflow-media").remove([item.storage_path]);
+        if (storageResult.error) toast.error(`Média supprimé de la bibliothèque, mais le fichier Storage reste à nettoyer : ${storageResult.error.message}`);
+      }
+      removed += 1;
+    }
+    if (removed) { toast.success(`${removed} média(s) supprimé(s)`); await refreshSnapshotOnly(); }
   }
   function submitAssistant() {
     const accountId = Number(assistantAccount || accounts[0]?.id);
@@ -343,8 +409,11 @@ export default function Home() {
   const displayAccountRows = accounts.filter(row => (platformFilter === "Toutes les plateformes" || row.platform === platformFilter) && `${row.displayName} ${row.handle}`.toLowerCase().includes(accountSearch.toLowerCase()));
   const displayPostRows = postRows.filter(row => postRowFilter === "Toutes" || row.post.status === postRowFilter);
   const unread = snapshot.notifications.filter(row => !row.read_at && (!row.user_id || row.user_id === user?.id)).length;
-  const mediaUploadAction = <label className={`btn-primary upload-button ${uploading ? "disabled" : ""}`}><Upload size={15} />{uploading ? "Envoi…" : "Importer un média"}<input hidden type="file" accept="image/jpeg,image/png,image/webp,video/mp4" onChange={handleUpload} disabled={uploading} /></label>;
-  const openNewPost = () => setPostModal(true);
+  const mediaUploadAction = <label className={`btn-primary upload-button ${uploading ? "disabled" : ""}`}><Upload size={15} />{uploading ? "Envoi…" : "Importer un média"}<input hidden type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={handleUpload} disabled={uploading} /></label>;
+  const openNewPost = (mediaId?: number) => {
+    setPostForm(current => ({ ...current, mediaId: mediaId ? String(mediaId) : current.mediaId }));
+    setPostModal(true);
+  };
   const refreshView = () => { void refreshSnapshotOnly(); void workspacesQuery.refetch(); };
 
   return <div className="tf-shell">
@@ -364,7 +433,14 @@ export default function Home() {
         {view === "dashboard" && mode === "simple" && <ModeHome accountCount={selectableAccounts.length} draftCount={contentPosts.filter(row => row.status === "draft").length} scheduledCount={summary.scheduledPosts} onNavigate={go} onNewDraft={openNewPost} />}
         {view === "dashboard" && mode !== "simple" && <DashboardViewV2 workspace={workspace} userName={user?.name || "créateur"} snapshot={activeSnapshot} accounts={selectableAccounts} posts={contentPosts} onAddAccount={() => setAccountModal(true)} onNewPost={openNewPost} onNavigate={go} onRefresh={refreshView} />}
         {view === "accounts" && <AccountsView accounts={displayAccountRows} workspaceName={workspace?.workspace_name ?? "Workspace"} loading={snapshotLoading} search={accountSearch} setSearch={setAccountSearch} platformFilter={platformFilter} setPlatformFilter={setPlatformFilter} onAdd={() => setAccountModal(true)} onToggle={(id, active) => toggleAccount.mutate({ workspaceId, id, active })} onAssistant={id => { setAssistantAccount(String(id)); go("assistants"); }} onDetails={id => setSelectedAccountId(id)} onRemove={id => { if (window.confirm("Retirer ce compte du Workspace ? Ses publications garderont leur historique.")) removeAccount.mutate({ workspaceId, id }); }} />}
-        {view === "content" && <><SectionHeading eyebrow="STUDIO DE CRÉATION · WORKSPACE" title="Bibliothèque de contenus" subtitle="Dossiers, tags, liens aux comptes et versions — vos fichiers restent dans le stockage privé Supabase." action={mediaUploadAction} /><LibraryControls workspaceId={workspaceId} snapshot={activeSnapshot} folder={libraryFolder} setFolder={setLibraryFolder} account={libraryAccount} setAccount={setLibraryAccount} creator={libraryCreator} setCreator={setLibraryCreator} type={libraryType} setType={setLibraryType} onRefresh={refreshView} /><div className="toolbar"><label className="filter-search"><Search size={15} /><input value={contentSearch} onChange={e => setContentSearch(e.target.value)} placeholder="Rechercher un média ou un tag…" /></label><span className="toolbar-count">{filteredMedia.length} média{filteredMedia.length === 1 ? "" : "s"}</span></div><div className="media-grid">{filteredMedia.map(item => { const linked = mediaLinksForLibrary.filter(row => row.media_id === item.id); return <article className="media-card tf-media-card" key={item.id}><div className="media-image">{item.display_url ? <img src={item.display_url} alt={item.title} loading="lazy" /> : <div className="tf-media-placeholder"><Image size={24} /><span>Média privé</span></div>}{item.media_type === "video" && <span className="video-chip">VIDÉO</span>}</div><div className="media-card-body"><b>{item.title}</b><span>{item.media_type === "video" ? "Vidéo" : "Image"} <i /> Ajouté le {dateLabel(item.created_at, { day: "numeric", month: "short" })}</span><div className="tag-row">{item.tags.split(",").map(tag => tag.trim()).filter(Boolean).slice(0,4).map(tag => <i key={tag}>#{tag.replace(/^#/, "")}</i>)}</div><div className="tf-media-row-actions"><button className="tf-text-button" onClick={() => void updateMediaTags(item.id, item.tags)}>Modifier les tags</button><select aria-label="Déplacer vers un dossier" value={item.folder_id ?? "none"} onChange={event => void updateMediaFolder(item.id, event.target.value)}><option value="none">Sans dossier</option>{snapshot.folders.map(folder => <option key={folder.id} value={folder.id}>{folder.name}</option>)}</select><button className="tf-text-button danger" onClick={() => void removeMedia(item.id)}><Trash2 size={12} /> Retirer</button></div><div className="tf-media-link-row"><span>{linked.length ? linked.map(row => accounts.find(a=>a.id===row.social_account_id)?.handle).filter(Boolean).join(", ") : "Disponible pour le Workspace"}</span><select aria-label="Compte à lier" value={mediaLinks[item.id] ?? ""} onChange={event => { setSelectedMediaId(item.id); setMediaLinks(prev=>({...prev,[item.id]:event.target.value})); }}><option value="">Associer un compte…</option>{selectableAccounts.map(a=><option key={a.id} value={a.id}>{a.platform} · {a.handle}</option>)}</select>{selectedMediaId === item.id && mediaLinks[item.id] && <button className="btn-small" disabled={mediaLinkBusy} onClick={() => void linkMediaToAccount(item.id, mediaLinks[item.id])}>Lier / délier</button>}</div></div></article>; })}</div>{filteredMedia.length === 0 && <div className="panel"><EmptyState icon={Image} title={contentSearch ? "Aucun résultat" : "Votre studio est prêt"} text={contentSearch ? "Essayez un autre nom de fichier ou tag." : "Importez votre premier visuel ou créez un dossier pour organiser votre bibliothèque."} action={mediaUploadAction} /></div>}</>}
+        {view === "content" && <>
+          <SectionHeading eyebrow="STUDIO DE CRÉATION · WORKSPACE" title="Bibliothèque de contenus" subtitle="Dossiers, tags, liens aux comptes et versions — fichiers privés Supabase." action={mediaUploadAction} />
+          {uploading && <div className="tf-upload-progress" role="status"><span>{uploadLabel || "Import en cours"}</span><span>{uploadProgress}%</span><i><b style={{ width: `${uploadProgress}%` }} /></i></div>}
+          <LibraryControls workspaceId={workspaceId} snapshot={activeSnapshot} folder={libraryFolder} setFolder={setLibraryFolder} account={libraryAccount} setAccount={setLibraryAccount} creator={libraryCreator} setCreator={setLibraryCreator} type={libraryType} setType={setLibraryType} onRefresh={refreshView} />
+          <div className="toolbar"><label className="filter-search"><Search size={15} /><input value={contentSearch} onChange={e => setContentSearch(e.target.value)} placeholder="Rechercher un média ou un tag…" /></label><span className="toolbar-count">{filteredMedia.length} média{filteredMedia.length === 1 ? "" : "s"}</span></div>
+          <MediaLibraryGrid media={filteredMedia} accounts={selectableAccounts as unknown as WorkspaceSnapshot["accounts"]} folders={snapshot.folders} posts={contentPosts} mediaLinks={mediaLinksForLibrary} referencedMediaIds={linkPageMediaIds ?? []} usageKnown={linkPageMediaIds !== null} pending={mediaLinkBusy} onDelete={id => void removeMedia(id)} onDeleteMany={ids => void removeMediaMany(ids)} onUpdateTags={(id, tags) => void updateMediaTags(id, tags)} onUpdateFolder={(id, folder) => void updateMediaFolder(id, folder)} onLinkAccount={(id, accountId) => void linkMediaToAccount(id, accountId)} onCompose={id => openNewPost(id)} />
+          <div className="content-tip"><div><Sparkles size={17} /><b>Vos médias restent disponibles pendant la préparation.</b></div><span>Envoi reprenable jusqu’à 100 Mo par fichier · JPG, PNG, WebP, MP4, WebM. Les quotas globaux par forfait restent à définir côté produit.</span><button className="text-action" onClick={() => openNewPost()}>Créer une publication <ArrowRight size={14} /></button></div>
+        </>}
         {view === "calendar" && <CalendarV2View posts={contentPosts} accounts={activeSnapshot.accounts} members={snapshot.members} profiles={snapshot.profiles} month={calendarMonth} setMonth={setCalendarMonth} onNew={openNewPost} />}
         {view === "posts" && <PostsView rows={displayPostRows} filter={postRowFilter} setFilter={setPostRowFilter} accounts={accountById} loading={snapshotLoading || postDeleteBusy} onNew={openNewPost} onDelete={id => void deletePost(id)} />}
         {view === "interactions" && <InteractionsView accounts={selectableAccounts} onAccounts={() => go("accounts")} />}
@@ -383,7 +459,7 @@ export default function Home() {
     <HelpCenter open={helpOpen} onOpenChange={setHelpOpen} currentView={view} onNavigate={target => { go(target); setHelpOpen(false); }} />
     {accountModal && <Modal title="Ajouter un compte social" eyebrow="WORKSPACE · NOUVEAU COMPTE" onClose={() => setAccountModal(false)}><form onSubmit={submitAccount} className="modal-form"><p className="form-intro">Ajoutez la fiche du profil à ce Workspace. La connexion officielle ne sera activée qu’après configuration de l’API et autorisation OAuth de la plateforme.</p><label>Plateforme<select value={accountForm.platform} onChange={e => setAccountForm({...accountForm,platform:e.target.value as Platform})}>{accountCreationPlatforms.map(item=><option key={item}>{item}</option>)}</select></label><label>Nom du compte<input required minLength={2} maxLength={160} value={accountForm.displayName} onChange={e=>setAccountForm({...accountForm,displayName:e.target.value})} placeholder="Ex. Atelier Nord" /></label><label>Identifiant<input required minLength={2} maxLength={120} value={accountForm.handle} onChange={e=>setAccountForm({...accountForm,handle:e.target.value})} placeholder="@votrenom" /></label><label>Niche / secteur<input maxLength={120} value={accountForm.niche} onChange={e=>setAccountForm({...accountForm,niche:e.target.value})} placeholder="Cuisine, design…" /></label><div className="secure-note"><ShieldCheck size={15} />Configuration API requise : aucun mot de passe, token ou OAuth fictif n’est demandé. Le profil restera « à connecter ».</div><div className="modal-actions"><button type="button" className="btn-quiet" onClick={()=>setAccountModal(false)}>Annuler</button><button className="btn-primary" disabled={addAccount.isPending}>{addAccount.isPending&&<Loader2 className="spin" size={14}/>}Ajouter le profil <ArrowRight size={14}/></button></div></form></Modal>}
     {selectedAccountId !== null && (() => { const account = accounts.find(row => row.id === selectedAccountId); if (!account) return null; return <Modal title={account.displayName} eyebrow="COMPTE SOCIAL · DÉTAILS" onClose={() => setSelectedAccountId(null)}><div className="modal-form"><div className="account-detail-hero"><PlatformMark platform={account.platform} size="lg" /><div><h3>{account.displayName}</h3><p>{account.handle} · {isRetiredSocialPlatform(account.platform) ? "Plateforme retirée" : account.platform}</p></div></div><div className="account-detail-grid"><div><span>Workspace associé</span><b>{workspace?.workspace_name ?? "Workspace"}</b></div>{!isRetiredSocialPlatform(account.platform) && <><div><span>Statut du profil</span><b>{account.isActive ? "Actif" : "En pause"}</b></div><div><span>Statut connexion</span><b>{account.connectionStatus}</b></div></>}<div><span>Ajouté le</span><b>{dateLabel(account.connectedAt, { day: "numeric", month: "long", year: "numeric" })}</b></div></div>{isRetiredSocialPlatform(account.platform) ? <div className="secure-note"><ShieldCheck size={15} />Plateforme retirée. Cette fiche est conservée à titre historique; ses statistiques et options de connexion ne sont plus affichées.</div> : <div className="secure-note"><ShieldCheck size={15} />Configuration API requise pour connecter {account.platform}. Aucun OAuth n’est simulé.</div>}<div className="modal-actions"><button className="btn-quiet" onClick={() => setSelectedAccountId(null)}>Fermer</button>{!isRetiredSocialPlatform(account.platform) && <button className="btn-secondary" onClick={() => toast.info(`Configuration API requise pour ${account.platform}.`)}>Configurer la connexion <ArrowRight size={14} /></button>}</div></div></Modal>; })()}
-    {postModal && <Modal title="Préparer une publication" eyebrow="WORKSPACE · COMPOSER" onClose={()=>setPostModal(false)} wide><form onSubmit={submitPost} className="modal-form compose-form"><p className="form-intro">Les brouillons et dates sont enregistrés. L’envoi aux réseaux nécessite encore les API officielles correspondantes.</p><div className="form-grid"><label>Titre<input required maxLength={240} value={postForm.title} onChange={e=>setPostForm({...postForm,title:e.target.value})} placeholder="Nom de votre publication" /></label><label>Compte<select value={postForm.accountId} onChange={e=>setPostForm({...postForm,accountId:e.target.value})}><option value="">Choisir un compte…</option>{selectableAccounts.map(a=><option value={a.id} key={a.id}>{a.platform} · {a.handle}</option>)}</select></label></div><label>Légende<textarea rows={5} maxLength={10000} value={postForm.caption} onChange={e=>setPostForm({...postForm,caption:e.target.value})} placeholder="Votre accroche et votre contenu…" /></label><div className="form-grid"><label>Hashtags<input value={postForm.hashtags} onChange={e=>setPostForm({...postForm,hashtags:e.target.value})} placeholder="#création #inspiration" /></label><label>Appel à l’action<input value={postForm.cta} onChange={e=>setPostForm({...postForm,cta:e.target.value})} placeholder="Enregistre ce post…" /></label></div><div className="form-grid"><label>Média<select value={postForm.mediaId} onChange={e=>setPostForm({...postForm,mediaId:e.target.value})}><option value="">Aucun média</option>{mediaItems.map(m=><option value={m.id} key={m.id}>{m.title}</option>)}</select></label><label>Statut<select value={postForm.status} onChange={e=>setPostForm({...postForm,status:e.target.value as "draft"|"scheduled"})}><option value="draft">Brouillon</option><option value="scheduled">Programmé</option></select></label></div>{postForm.status === "scheduled" && <label>Date et heure<input type="datetime-local" required value={postForm.scheduledAt} onChange={e=>setPostForm({...postForm,scheduledAt:e.target.value})} /></label>}<div className="secure-note"><Clock3 size={15}/> Les horaires sont enregistrés en UTC et affichés selon votre fuseau horaire.</div><div className="modal-actions"><button type="button" className="btn-quiet" onClick={()=>setPostModal(false)}>Annuler</button><button className="btn-primary" disabled={postSaving}>{postSaving&&<Loader2 className="spin" size={15}/>}Enregistrer {postForm.status === "scheduled" ? "la programmation" : "le brouillon"}<ArrowRight size={14}/></button></div></form></Modal>}
+    {postModal && <Modal title="Préparer une publication" eyebrow="WORKSPACE · COMPOSER" onClose={()=>setPostModal(false)} wide><form onSubmit={submitPost} className="modal-form compose-form"><p className="form-intro">Les brouillons et dates sont enregistrés. L’envoi aux réseaux nécessite encore les API officielles correspondantes.</p><div className="form-grid"><label>Titre<input required maxLength={240} value={postForm.title} onChange={e=>setPostForm({...postForm,title:e.target.value})} placeholder="Nom de votre publication" /></label><label>Compte<select value={postForm.accountId} onChange={e=>setPostForm({...postForm,accountId:e.target.value})}><option value="">Choisir un compte…</option>{selectableAccounts.map(a=><option value={a.id} key={a.id}>{a.platform} · {a.handle}</option>)}</select></label></div><label>Légende<textarea rows={5} maxLength={10000} value={postForm.caption} onChange={e=>setPostForm({...postForm,caption:e.target.value})} placeholder="Votre accroche et votre contenu…" /></label><div className="form-grid"><label>Hashtags<input value={postForm.hashtags} onChange={e=>setPostForm({...postForm,hashtags:e.target.value})} placeholder="#création #inspiration" /></label><label>Appel à l’action<input value={postForm.cta} onChange={e=>setPostForm({...postForm,cta:e.target.value})} placeholder="Enregistre ce post…" /></label></div><div className="form-grid"><label>Média<select value={postForm.mediaId} onChange={e=>setPostForm({...postForm,mediaId:e.target.value})}><option value="">Aucun média</option>{mediaItems.map(m=><option value={m.id} key={m.id}>{m.title}</option>)}</select></label><label>Statut<select value={postForm.status} onChange={e=>setPostForm({...postForm,status:e.target.value as "draft"|"scheduled"})}><option value="draft">Brouillon</option><option value="scheduled">Programmé</option></select></label></div>{postForm.mediaId && (() => { const selectedMedia = snapshot.media.find(item => String(item.id) === postForm.mediaId); return selectedMedia ? <div className="tf-compose-media-preview">{selectedMedia.display_url ? selectedMedia.media_type === "video" ? <video src={selectedMedia.display_url} controls playsInline preload="metadata" /> : <img src={selectedMedia.display_url} alt={selectedMedia.title} /> : <span>Aperçu temporairement indisponible</span>}<div><b>{selectedMedia.title}</b><small>{selectedMedia.mime_type ?? selectedMedia.media_type}</small><button type="button" className="tf-text-button" onClick={() => setPostForm({...postForm,mediaId:""})}>Retirer le média</button></div></div> : null; })()}{postForm.status === "scheduled" && <label>Date et heure<input type="datetime-local" required value={postForm.scheduledAt} onChange={e=>setPostForm({...postForm,scheduledAt:e.target.value})} /></label>}<div className="secure-note"><Clock3 size={15}/> Les horaires sont enregistrés en UTC et affichés selon votre fuseau horaire.</div><div className="modal-actions"><button type="button" className="btn-quiet" onClick={()=>setPostModal(false)}>Annuler</button><button className="btn-primary" disabled={postSaving}>{postSaving&&<Loader2 className="spin" size={15}/>}Enregistrer {postForm.status === "scheduled" ? "la programmation" : "le brouillon"}<ArrowRight size={14}/></button></div></form></Modal>}
     {workspaceCreateOpen && <Modal title="Créer un Workspace" eyebrow="NOUVEL ESPACE" onClose={()=>setWorkspaceCreateOpen(false)}><form className="modal-form" onSubmit={createWorkspace}><p className="form-intro">Chaque Workspace a ses propres membres, comptes, contenus et limites Starter.</p><label>Nom du Workspace<input autoFocus required minLength={1} maxLength={100} value={newWorkspaceName} onChange={e=>setNewWorkspaceName(e.target.value)} placeholder="Mon studio" /></label><div className="secure-note"><ShieldCheck size={15}/> Un essai Starter de 14 jours est créé; aucun paiement ne sera réalisé.</div><div className="modal-actions"><button type="button" className="btn-quiet" onClick={()=>setWorkspaceCreateOpen(false)}>Annuler</button><button className="btn-primary" disabled={workspaceCreate.isPending}>Créer le Workspace <ArrowRight size={14}/></button></div></form></Modal>}
     {passwordRecovery && <Modal title="Choisir un nouveau mot de passe" eyebrow="SÉCURITÉ · RÉCUPÉRATION" onClose={()=>setPasswordRecovery(false)}><form className="modal-form" onSubmit={saveNewPassword}><p className="form-intro">Choisissez un nouveau mot de passe pour votre compte Supabase Auth.</p><label>Nouveau mot de passe<input type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={newPassword} onChange={event=>setNewPassword(event.target.value)} /></label><div className="modal-actions"><button className="btn-primary" disabled={passwordSaving}>{passwordSaving&&<Loader2 className="spin" size={14}/>}Enregistrer le mot de passe</button></div></form></Modal>}
   </div>;

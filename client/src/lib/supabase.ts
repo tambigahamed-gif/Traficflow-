@@ -11,6 +11,8 @@ export const supabaseConfigured =
 
 const safeUrl = supabaseConfigured ? projectUrl : "https://missing-config.supabase.co";
 const safeKey = supabaseConfigured ? publishableKey : "missing-public-key";
+export const supabaseApiKey = safeKey;
+export const supabaseProjectUrl = safeUrl;
 
 export const supabase = createClient<Database>(safeUrl, safeKey, {
   auth: {
