@@ -45,13 +45,8 @@ describe("support.createTicket authorization", () => {
     } as never)).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("uses the authenticated identity and normal priority for the inserted ticket", async () => {
-    const single = vi.fn().mockResolvedValue({
-      data: { id: "ticket-1", subject: "Besoin d’aide", status: "open", created_at: "2026-12-05T12:00:00.000Z" },
-      error: null,
-    });
-    const select = vi.fn(() => ({ single }));
-    const insert = vi.fn(() => ({ select }));
+  it("inserts only with the authenticated identity and normal priority, without requiring SELECT access", async () => {
+    const insert = vi.fn().mockResolvedValue({ error: null });
     const from = vi.fn(() => ({ insert }));
     const supabase = { from } as unknown as NonNullable<TrpcContext["supabase"]>;
     const caller = appRouter.createCaller(context({ user: ordinaryUser, authId, supabase }));
@@ -69,6 +64,6 @@ describe("support.createTicket authorization", () => {
       message: "Je ne peux pas charger mes publications.",
       priority: "normal",
     });
-    expect(result).toEqual({ id: "ticket-1", status: "open", createdAt: "2026-12-05T12:00:00.000Z" });
+    expect(result).toEqual({ success: true });
   });
 });
