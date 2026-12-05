@@ -194,16 +194,6 @@ export default function LinkPagesPage() {
       setClickStats(Object.fromEntries((data ?? []).map((row: any) => [row.link_id, Number(row.clicks)])));
     });
   }, [editing, pages]);
-  useEffect(() => {
-    if (!editing || !historyReady.current) return;
-    if (skipAutoSave.current) { skipAutoSave.current = false; return; }
-    if (autoSaveTimer.current !== null) window.clearTimeout(autoSaveTimer.current);
-    autoSaveTimer.current = window.setTimeout(() => {
-      skipAutoSave.current = true;
-      void savePage(Boolean(draft.is_active), true);
-    }, 900);
-    return () => { if (autoSaveTimer.current !== null) window.clearTimeout(autoSaveTimer.current); };
-  }, [draft, editing]);
 
   if (authLoading) return <main className="tf-loading"><Loader2 className="spin" /> Chargement…</main>;
   if (!isAuthenticated) return <main className="tf-loading"><Loader2 className="spin" /> Redirection vers la connexion…</main>;
@@ -314,6 +304,16 @@ export default function LinkPagesPage() {
     }
     setSaving(false);
   }
+  useEffect(() => {
+    if (!editing || !historyReady.current) return;
+    if (skipAutoSave.current) { skipAutoSave.current = false; return; }
+    if (autoSaveTimer.current !== null) window.clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = window.setTimeout(() => {
+      skipAutoSave.current = true;
+      void savePage(Boolean(draft.is_active), true);
+    }, 900);
+    return () => { if (autoSaveTimer.current !== null) window.clearTimeout(autoSaveTimer.current); };
+  }, [draft, editing]);
   async function deletePage(id: string) {
     if (!window.confirm("Supprimer cette Link Page et ses analytics ?")) return;
     const { error } = await client().from("link_pages").delete().eq("id", id).eq("workspace_id", workspaceId);
