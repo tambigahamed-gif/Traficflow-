@@ -642,8 +642,10 @@
 @media(prefers-reduced-motion:reduce){.tf-preview-reorder-row .link-preview-button{transition:none}}
 
 /* Link editor duplicate action */
-.link-builder-row{grid-template-columns:15px minmax(90px,1fr) minmax(120px,1.4fr) repeat(4,24px)}
+.link-builder-row{grid-template-columns:15px minmax(70px,1fr) minmax(80px,1.2fr) 24px 24px minmax(90px,max-content) 24px}
 .link-builder-row button:not(.danger-icon){display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#8d8b9c;padding:3px;cursor:pointer}
 .link-builder-row button:not(.danger-icon):hover{background:#eeeaff;color:#5848bf}
-.link-builder-row button[aria-label^="Dupliquer"]{color:#6f60cb}
-@media(max-width:640px){.link-builder-row{grid-template-columns:15px minmax(0,1fr) repeat(4,24px)}}
+.link-builder-row button.link-duplicate-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:90px;min-height:30px;padding:4px 7px;border:1px solid #d8d1ff;border-radius:6px;background:#f0edff;color:#5545b7;font-size:9px;font-weight:700;white-space:nowrap}
+.link-builder-row button.link-duplicate-button:hover{background:#e7e1ff;color:#4535a9}
+@media(max-width:640px){.link-builder-row{grid-template-columns:15px minmax(0,1fr) 24px 24px minmax(90px,max-content) 24px}}
+@media(prefers-reduced-motion:reduce){.link-builder-row button{transition:none}}
