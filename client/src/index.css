@@ -812,3 +812,41 @@
 @media (max-width:900px) { .landing-workflow-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px) { .landing-workflow,.landing-audiences { padding-block:88px; } .landing-workflow-grid,.landing-audience-grid { grid-template-columns:1fr; margin-top:34px; } .landing-workflow-card { min-height:0; } .landing-audience-grid p { min-height:0; } }
 @media (prefers-reduced-motion:reduce) { .landing-workflow-card { transition:none; } }
+
+/* Landing readability pass — larger supporting text without changing plan data */
+.tf-landing { font-size: 15px; }
+.tf-landing .landing-announcement { font-size: 11px; }
+.tf-landing .landing-nav nav a { font-size: 12px; }
+.tf-landing .landing-hero p { font-size: 17px; line-height: 1.75; }
+.tf-landing .landing-hero-proof span { font-size: 10px; }
+.tf-landing .landing-trial { font-size: 11px; }
+.tf-landing .landing-platforms-heading p,
+.tf-landing .landing-platform-note,
+.tf-landing .landing-section > p,
+.tf-landing .landing-section-heading.centered p { font-size: 14px; line-height: 1.7; }
+.tf-landing .landing-platform-card small { font-size: 10px; line-height: 1.45; }
+.tf-landing .landing-platform-status { font-size: 9px; }
+.tf-landing .landing-feature-card p { font-size: 12px; line-height: 1.7; }
+.tf-landing .landing-workflow-card p { font-size: 12px; line-height: 1.7; }
+.tf-landing .landing-workflow-card h3 { font-size: 15px; }
+.tf-landing .link-showcase-copy p,
+.tf-landing .link-showcase-copy li { font-size: 14px; line-height: 1.7; }
+.tf-landing .landing-audience-grid p { font-size: 12px; line-height: 1.7; }
+.tf-landing .landing-audience-grid a { font-size: 10px; }
+.tf-landing .landing-plan p { font-size: 11px; }
+.tf-landing .landing-plan li { font-size: 11px; line-height: 1.55; }
+.tf-landing .landing-faq-row b { font-size: 14px; }
+.tf-landing .landing-faq-row small { font-size: 12px; line-height: 1.7; }
+.tf-landing .landing-footer a,
+.tf-landing .landing-footer small { font-size: 11px; }
+@media (max-width:640px) {
+  .tf-landing .landing-hero p { font-size: 15px; }
+  .tf-landing .landing-platforms-heading p,
+  .tf-landing .landing-platform-note,
+  .tf-landing .landing-section > p,
+  .tf-landing .landing-section-heading.centered p { font-size: 13px; }
+  .tf-landing .link-showcase-copy p,
+  .tf-landing .link-showcase-copy li { font-size: 13px; }
+  .tf-landing .landing-faq-row b { font-size: 13px; }
+  .tf-landing .landing-faq-row small { font-size: 12px; }
+}
