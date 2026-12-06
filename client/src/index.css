@@ -977,6 +977,7 @@
   font: 800 15px/1 Arial, sans-serif;
   box-shadow: 0 2px 6px rgba(38, 34, 70, .08);
 }
+.google-auth-button .google-g svg { display: block; width: 17px; height: 17px; }
 .google-auth-button > svg { position: absolute; right: 15px; margin-left: 0; color: #8176ba; }
 .dark .google-auth-button {
   border-color: #514b68;
