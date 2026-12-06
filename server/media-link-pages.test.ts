@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAX_MEDIA_FILE_BYTES, MEDIA_MIME_TYPES, validateMediaFile } from "../client/src/lib/media-upload";
+import { buildLinkPageCopy } from "../client/src/lib/link-page-copy";
 
 const migration = readFileSync(new URL("../supabase/migrations/0023_media_library_link_pages.sql", import.meta.url), "utf8");
 
@@ -47,5 +48,45 @@ describe("migration additive médias et Link Pages", () => {
     expect(migration).toContain("private.is_link_expired(item->>'expiresAt')");
     expect(migration).toContain("Invalid expiry values fail closed");
     expect(migration).toContain("jsonb_agg(item order by ordinal)");
+  });
+});
+
+
+describe("duplication d’une Link Page du Workspace", () => {
+  const page = {
+    slug: "ma-page",
+    title: "Ma page",
+    bio: "Présentation",
+    avatar_url: "https://example.test/avatar.png",
+    avatar_media_id: 4,
+    verified: true,
+    online: true,
+    theme: { accent: "#735cf0" },
+    links: [{ id: "old-link", label: "Site", url: "https://example.test", enabled: true }],
+    sections: [{ id: "old-section", type: "image" as const, title: "Visuel", body: "", mediaId: 8, order: 0 }],
+    views: 100,
+    clicks: 50,
+    is_active: true,
+  };
+
+  it("génère un slug libre, de nouveaux identifiants, garde le contenu et crée un brouillon sans statistiques", () => {
+    let id = 0;
+    const copy = buildLinkPageCopy(page, ["ma-page", "ma-page-copie"], () => `new-${++id}`);
+    expect(copy.slug).toBe("ma-page-copie-2");
+    expect(copy.title).toBe("Ma page (copie)");
+    expect(copy.is_active).toBe(false);
+    expect(copy.links).toEqual([{ ...page.links[0], id: "new-1" }]);
+    expect(copy.sections).toEqual([{ ...page.sections[0], id: "new-2" }]);
+    expect(copy.avatar_media_id).toBe(page.avatar_media_id);
+    expect(copy).not.toHaveProperty("views");
+    expect(copy).not.toHaveProperty("clicks");
+  });
+
+  it("ne dépasse pas les contraintes de longueur de titre et de slug", () => {
+    const longPage = { ...page, slug: "x".repeat(50), title: "Titre très long ".repeat(8) };
+    const copy = buildLinkPageCopy(longPage, [], () => "id");
+    expect(copy.title.length).toBeLessThanOrEqual(80);
+    expect(copy.slug.length).toBeLessThanOrEqual(50);
+    expect(copy.slug).toMatch(/^[a-z0-9][a-z0-9-]{0,49}$/);
   });
 });
