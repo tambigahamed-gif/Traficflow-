@@ -850,3 +850,56 @@
   .tf-landing .landing-faq-row b { font-size: 13px; }
   .tf-landing .landing-faq-row small { font-size: 12px; }
 }
+
+/* Auth experience refresh — clear, reassuring, and consistent with the public landing */
+.tf-login { position:relative; overflow:hidden; min-height:100vh; padding:48px 28px; background:radial-gradient(circle at 12% 14%,#eeeaff 0,rgba(238,234,255,0) 32%),linear-gradient(135deg,#fbfbff 0%,#f5f5fb 52%,#eef8f4 100%); }
+.tf-auth-card { position:relative; z-index:3; width:min(100%,460px); padding:38px 40px 30px; border:1px solid #e7e5f1; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 28px 70px rgba(55,45,120,.13); backdrop-filter:blur(14px); }
+.tf-auth-card > .brand-mark.large { width:50px; height:50px; margin:4px 0 20px; border-radius:15px; }
+.tf-auth-card .eyebrow { margin-bottom:10px; color:#7665df; font-size:10px; letter-spacing:1.35px; }
+.tf-auth-card h1 { margin:0 0 15px; color:#29273f; font-size:clamp(31px,4vw,43px); line-height:1.06; letter-spacing:-2.2px; }
+.tf-auth-card h1 em { color:#705ee8; font-style:normal; }
+.tf-auth-card > p { max-width:390px; margin:0 0 20px; color:#77758c; font-size:14px; line-height:1.7; }
+.auth-meta-row { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 20px; }
+.auth-meta-row span { padding:7px 9px; border:1px solid #e5e2f4; border-radius:999px; background:#faf9ff; color:#6e62c7; font-size:10px; font-weight:750; }
+.google-auth-button { height:46px; border-color:#dedbe9; border-radius:10px; font-size:12px; box-shadow:0 5px 15px rgba(60,50,120,.04); transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
+.google-auth-button:hover:not(:disabled) { transform:translateY(-2px); border-color:#c9c2f0; box-shadow:0 10px 22px rgba(60,50,120,.09); }
+.auth-divider { margin:21px 0; font-size:10px; }
+.tf-auth-form { display:grid; gap:15px; }
+.tf-auth-form label { display:grid; gap:7px; color:#4f4d64; font-size:12px; font-weight:750; }
+.tf-auth-form input { min-height:46px; padding:0 13px; border:1px solid #dfddea; border-radius:10px; background:#fff; color:#38364d; font-size:13px; outline:none; transition:border-color .18s ease,box-shadow .18s ease; }
+.tf-auth-form input:focus { border-color:#8f80eb; box-shadow:0 0 0 4px #806df018; }
+.tf-auth-form input::placeholder { color:#aaa8b6; }
+.tf-auth-form .login-btn { width:100%; min-height:48px; margin-top:4px; border-radius:10px; font-size:12px; box-shadow:0 12px 24px #6e5ee82b; }
+.tf-auth-message,.tf-auth-warning { margin:0; padding:11px 12px; border-radius:9px; font-size:11px; line-height:1.5; }
+.tf-auth-message { display:flex; align-items:flex-start; gap:8px; border:1px solid #d8eee4; background:#f4fbf7; color:#528b73; }
+.tf-auth-warning { border:1px solid #f1dfb9; background:#fffaf0; color:#987338; }
+.tf-auth-switch { display:flex; justify-content:space-between; gap:12px; margin-top:22px; }
+.tf-auth-switch button { padding:0; border:0; background:none; color:#6a59d1; font-size:11px; font-weight:750; }
+.tf-auth-switch button:hover { color:#4938b1; text-decoration:underline; text-underline-offset:3px; }
+.login-foot { display:flex; align-items:flex-start; gap:7px; margin-top:24px; padding-top:17px; border-top:1px solid #eeedf4; color:#8e8c9d; font-size:10px; line-height:1.5; }
+.login-foot svg { flex:0 0 auto; color:#55aa87; }
+.auth-side-panel { width:min(100%,390px); padding:18px 0; }
+.auth-side-kicker { font-size:10px; }
+.auth-side-panel h2 { margin:11px 0 12px; font-size:clamp(27px,3vw,38px); letter-spacing:-1.8px; }
+.auth-side-panel > p { max-width:360px; font-size:13px; line-height:1.75; }
+.auth-preview-card { margin:28px 0 25px; padding:15px; border:1px solid #e0dcef; border-radius:15px; background:rgba(255,255,255,.75); box-shadow:0 16px 35px rgba(64,53,130,.08); transform:rotate(-1.2deg); }
+.auth-preview-card > div:first-child { display:grid; gap:6px; padding-bottom:13px; border-bottom:1px solid #eeeaf7; }
+.auth-preview-card > div:first-child span { color:#8e87b7; font-size:8px; font-weight:800; letter-spacing:1.25px; }
+.auth-preview-card > div:first-child b { color:#403b5b; font:750 12px "Plus Jakarta Sans","DM Sans",sans-serif; }
+.auth-preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px; }
+.auth-preview-grid span { display:grid; gap:5px; min-height:54px; padding:9px 8px; border-radius:8px; background:#faf9ff; }
+.auth-preview-grid b { color:#6259a6; font-size:9px; }
+.auth-preview-grid small { color:#9995aa; font-size:8px; line-height:1.35; }
+.auth-side-list { gap:15px; }
+.auth-side-list b { font-size:11px; }
+.auth-side-list small { font-size:10px; line-height:1.5; }
+.auth-side-note { font-size:10px; }
+.dark .tf-login { background:radial-gradient(circle at 12% 14%,#302b4b 0,rgba(48,43,75,0) 32%),linear-gradient(135deg,#181821,#1b1b25 52%,#1d2b27 100%); }
+.dark .tf-auth-card { border-color:#3b394b; background:rgba(34,34,45,.92); box-shadow:0 28px 70px rgba(0,0,0,.28); }
+.dark .tf-auth-card h1 { color:#f0eff8; }.dark .tf-auth-card > p { color:#aaa8b8; }
+.dark .auth-meta-row span { border-color:#49435f; background:#29263c; color:#c0b7ff; }
+.dark .google-auth-button,.dark .tf-auth-form input { border-color:#454353; background:#292934; color:#edeef5; }.dark .google-auth-button { color:#e2e0ec; }
+.dark .tf-auth-form label { color:#d7d5e3; }.dark .tf-auth-form input::placeholder { color:#8f8d9f; }
+.dark .auth-preview-card { border-color:#45415a; background:rgba(40,38,55,.82); }.dark .auth-preview-card > div:first-child { border-color:#4a465d; }.dark .auth-preview-card > div:first-child b { color:#eeecf8; }.dark .auth-preview-grid span { background:#302d42; }.dark .auth-preview-grid b { color:#c6bcff; }.dark .auth-preview-grid small { color:#aaa7b9; }
+@media(max-width:760px) { .tf-login { padding:22px 14px; }.tf-auth-card { padding:30px 24px 25px; border-radius:18px; }.tf-auth-card h1 { font-size:32px; }.tf-auth-card > p { font-size:13px; }.auth-meta-row span { font-size:9px; }.auth-side-panel { display:none; } }
+@media(max-width:420px) { .tf-login { padding:12px; }.tf-auth-card { padding:27px 19px 23px; }.tf-auth-card h1 { font-size:28px; }.auth-meta-row { gap:5px; }.auth-meta-row span { padding:6px 7px; } }
