@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Copy, ExternalLink, Eye, GripVertical, Image as ImageIcon, Link2, Loader2, Plus, Save, Trash2, Users, Video, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Check, ChevronDown, ChevronUp, Copy, ExternalLink, Eye, GripVertical, Image as ImageIcon, Link2, Loader2, Maximize2, Minimize2, Plus, Save, Trash2, Users, Video, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { QRCodeSVG } from "qrcode.react";
@@ -107,9 +107,11 @@ export default function LinkPagesPage() {
   const [mediaPicker, setMediaPicker] = useState<{ target: "profile" | "section"; sectionId?: string } | null>(null);
   const [activeTab, setActiveTab] = useState<"identity" | "design" | "content" | "publish" | "stats">("identity");
   const [previewMode, setPreviewMode] = useState<"mobile" | "desktop">("mobile");
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const [clickStats, setClickStats] = useState<Record<string, number>>({});
   const publicUrl = useMemo(() => draft.slug ? `${window.location.origin}/p/${slugify(draft.slug)}` : "", [draft.slug]);
   const selectedProfileMedia = media.find(item => item.id === draft.avatar_media_id);
+  const previewLinks = draft.links.map((link, index) => ({ link, index })).filter(({ link }) => link.enabled && (!link.expiresAt || new Date(link.expiresAt).getTime() > Date.now()));
 
   const loadPages = useCallback(async () => {
     if (!workspaceId) return;
@@ -134,6 +136,14 @@ export default function LinkPagesPage() {
   }, [workspaceId]);
 
   useEffect(() => { void loadPages(); void loadMedia(); }, [loadPages, loadMedia]);
+  useEffect(() => {
+    if (!previewExpanded) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setPreviewExpanded(false); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeOnEscape); };
+  }, [previewExpanded]);
   useEffect(() => { if (!authLoading && !isAuthenticated) setLocation("/login"); }, [authLoading, isAuthenticated, setLocation]);
   useEffect(() => {
     if (!match || !params?.id || !pages.length) return;
@@ -166,6 +176,20 @@ export default function LinkPagesPage() {
   function moveLink(index: number, direction: -1 | 1) {
     const target = index + direction; if (target < 0 || target >= draft.links.length) return;
     const links = [...draft.links]; [links[index], links[target]] = [links[target], links[index]]; setDraft({ ...draft, links });
+  }
+  function reorderLinks(sourceIndex: number, targetIndex: number) {
+    setDraft(value => {
+      if (sourceIndex === targetIndex || sourceIndex < 0 || targetIndex < 0 || sourceIndex >= value.links.length || targetIndex >= value.links.length) return value;
+      const links = [...value.links]; const [moving] = links.splice(sourceIndex, 1); links.splice(targetIndex, 0, moving);
+      return { ...value, links };
+    });
+  }
+  function reorderSections(sourceIndex: number, targetIndex: number) {
+    setDraft(value => {
+      if (sourceIndex === targetIndex || sourceIndex < 0 || targetIndex < 0 || sourceIndex >= value.sections.length || targetIndex >= value.sections.length) return value;
+      const sections = [...value.sections]; const [moving] = sections.splice(sourceIndex, 1); sections.splice(targetIndex, 0, moving);
+      return { ...value, sections: sections.map((section, order) => ({ ...section, order })) };
+    });
   }
   function addSection(type: LinkSection["type"]) {
     if (type === "text" && !sectionDraft.title.trim() && !sectionDraft.body.trim()) { toast.error("Ajoutez un titre ou un texte avant la section."); return; }
@@ -250,7 +274,7 @@ export default function LinkPagesPage() {
 
   return <main className="link-pages-app"><header className="link-pages-header"><Link href="/dashboard" className="landing-brand"><BrandMark /><span>Traffic<span>Flow</span></span></Link><Link href="/dashboard" className="link-pages-back"><ArrowLeft size={15} /> Retour au cockpit</Link></header>
     <div className="link-pages-body"><div className="section-heading"><div><div className="eyebrow">CRÉATION · LINK PAGES</div><h1>Vos Link Pages</h1><p>Construisez une mini-page publique depuis votre Bibliothèque multimédia.</p></div><button className="btn-primary" onClick={startCreate}><Plus size={15} /> Nouvelle Link Page</button></div>
-      <div className="link-pages-layout"><aside className="link-pages-list panel"><div className="link-pages-list-head"><b>Pages du Workspace</b><span>{pages.length}</span></div>{loading && <Loader2 className="spin" />}{pages.map(page => <div className={`link-page-list-item ${editing === page.id ? "active" : ""}`} key={page.id}><button className="link-page-row" onClick={() => editPage(page)}><span className="link-page-row-avatar">{page.title.slice(0, 1)}</span><span><b>{page.title}</b><small>/p/{page.slug}</small></span><i className={page.is_active ? "active" : ""} /></button><button className="tf-link-publish-mini" onClick={() => void togglePage(page)}>{page.is_active ? "Dépublier" : "Publier"}</button></div>)}{!pages.length && !loading && <div className="link-pages-empty"><Link2 size={20} /><p>Votre première page vous attend.</p><button className="landing-text-link" onClick={startCreate}>Créer maintenant <ArrowRight size={14} /></button></div>}</aside>
+      <div className={`link-pages-layout${previewMode === "desktop" ? " desktop-preview" : ""}`}><aside className="link-pages-list panel"><div className="link-pages-list-head"><b>Pages du Workspace</b><span>{pages.length}</span></div>{loading && <Loader2 className="spin" />}{pages.map(page => <div className={`link-page-list-item ${editing === page.id ? "active" : ""}`} key={page.id}><button className="link-page-row" onClick={() => editPage(page)}><span className="link-page-row-avatar">{page.title.slice(0, 1)}</span><span><b>{page.title}</b><small>/p/{page.slug}</small></span><i className={page.is_active ? "active" : ""} /></button><button className="tf-link-publish-mini" onClick={() => void togglePage(page)}>{page.is_active ? "Dépublier" : "Publier"}</button></div>)}{!pages.length && !loading && <div className="link-pages-empty"><Link2 size={20} /><p>Votre première page vous attend.</p><button className="landing-text-link" onClick={startCreate}>Créer maintenant <ArrowRight size={14} /></button></div>}</aside>
         <section className="link-pages-editor"><div className="panel link-editor-card">
           <div className="link-editor-head"><div><div className="eyebrow">{editing ? current?.is_active ? "PAGE PUBLIÉE" : "BROUILLON" : "NOUVELLE PAGE"}</div><h2>{draft.title || "Ma Link Page"}</h2></div><div className="tf-link-head-actions">{editing && <button className="icon-button" onClick={() => void deletePage(editing)} aria-label="Supprimer"><Trash2 size={16} /></button>}{publicUrl && draft.is_active && <a href={publicUrl} target="_blank" rel="noreferrer" className="btn-small"><ExternalLink size={13} /> Ouvrir</a>}</div></div>
           <nav className="tf-link-editor-tabs" aria-label="Sections de l’éditeur">{([ ["identity", "Identité"], ["design", "Apparence"], ["content", "Contenu"], ["publish", "Publication"], ["stats", "Statistiques"] ] as const).map(([tab, label]) => <button key={tab} className={activeTab === tab ? "active" : ""} onClick={() => setActiveTab(tab)}>{label}</button>)}</nav>
@@ -269,7 +293,33 @@ export default function LinkPagesPage() {
           {activeTab === "stats" && <div className="tf-link-tab-panel">{current ? <><div className="link-analytics-grid"><div><Eye size={16} /><b>{current.views ?? 0}</b><span>Vues</span></div><div><Users size={16} /><b>{current.unique_visitors ?? 0}</b><span>Visiteurs uniques</span></div><div><BarChart3 size={16} /><b>{current.clicks ?? 0}</b><span>Clics</span></div><div><Link2 size={16} /><b>{current.views ? `${Math.round((current.clicks / current.views) * 100)}%` : "0%"}</b><span>CTR global</span></div></div>{canUseAdvancedFeatures ? <div className="tf-link-button-stats"><h3>Clics par bouton</h3>{draft.links.map(link => <div key={link.id}><span>{link.label || "Bouton sans titre"}</span><b>{clickStats[link.id] ?? 0}</b></div>)}{!draft.links.length && <p>Ajoutez des boutons pour voir leurs statistiques.</p>}</div> : <div className="tf-link-advanced-note"><b>Statistiques détaillées réservées aux plans avec analytics avancées</b><span>Les vues, visiteurs, clics et CTR généraux restent visibles. Les clics détaillés par bouton sont verrouillés si advanced_analytics est désactivé par le plan actif.</span></div>}<div className="tf-link-advanced-note"><b>Fonctions de suivi avancées non activées</b><span>Meta Pixel, TikTok Pixel, tests A/B, redirection mobile, restrictions géographiques, vérification d’âge et protection anti-copie ne sont pas actifs. Aucun pixel tiers n’est chargé.</span></div></> : <div className="link-pages-empty"><BarChart3 size={20} /><p>Enregistrez une page pour voir ses statistiques.</p></div>}</div>}
           <div className="link-editor-actions"><button type="button" className="btn-secondary" onClick={() => void savePage(Boolean(current?.is_active))} disabled={saving}>{saving ? <Loader2 className="spin" size={15} /> : <Save size={15} />} {current?.is_active ? "Enregistrer les modifications publiées" : "Enregistrer le brouillon"}</button><button type="button" className="btn-primary" onClick={() => void savePage(true)} disabled={saving}>{saving ? <Loader2 className="spin" size={15} /> : <Check size={15} />} Publier</button></div>
         </div></section>
-        <aside className="link-live-preview"><div className="tf-preview-controls"><div className="eyebrow">APERÇU EN DIRECT</div><div><button className={previewMode === "mobile" ? "active" : ""} onClick={() => setPreviewMode("mobile")}>Mobile</button><button className={previewMode === "desktop" ? "active" : ""} onClick={() => setPreviewMode("desktop")}>Bureau</button></div></div><div className={`link-preview-frame ${previewMode === "desktop" ? "desktop" : ""}`} style={{ background: draft.theme.background, color: draft.theme.text }}><div className="link-preview-profile">{selectedProfileMedia?.display_url ? <img src={selectedProfileMedia.display_url} alt="" /> : draft.avatar_url ? <img src={draft.avatar_url} alt="" /> : <span style={{ background: draft.theme.accent }}>{(draft.title || "M").slice(0, 1)}</span>}<b>{draft.title || "Ma Link Page"}</b><small>{draft.bio || "Votre bio apparaîtra ici."}</small></div>{draft.links.filter(link => link.enabled && !linkExpired(link)).map(link => <div className="link-preview-button" key={link.id} style={{ background: draft.theme.card, color: draft.theme.text, borderColor: `${draft.theme.accent}35` }}>{link.label || "Votre bouton"}<ArrowRight size={13} /></div>)}{draft.sections.map(section => { const item = section.mediaId === null ? undefined : assetById.get(section.mediaId); return <div className="tf-preview-section" key={section.id} style={{ background: draft.theme.card }}>{section.title && <b>{section.title}</b>}{section.body && <small>{section.body}</small>}{item?.display_url && (section.type === "video" ? <video src={item.display_url} controls muted playsInline /> : <img src={item.display_url} alt={section.title || item.title} />)}{!item && section.type !== "text" && <small>Sélectionnez un média</small>}</div>; })}<small className="tf-preview-public-status">{draft.is_active ? "Publié · modifications non enregistrées" : "Brouillon privé"}</small></div></aside>
+        <aside className={`link-live-preview${previewExpanded ? " is-expanded" : ""}`} aria-label="Aperçu en direct de la Link Page">
+          <div className="tf-preview-controls">
+            <div className="eyebrow">APERÇU EN DIRECT</div>
+            <div className="tf-preview-mode-buttons" role="group" aria-label="Format de l’aperçu">
+              <button type="button" aria-pressed={previewMode === "mobile"} className={previewMode === "mobile" ? "active" : ""} onClick={() => setPreviewMode("mobile")}>Mobile</button>
+              <button type="button" aria-pressed={previewMode === "desktop"} className={previewMode === "desktop" ? "active" : ""} onClick={() => setPreviewMode("desktop")}>Ordinateur</button>
+            </div>
+            <button type="button" className="tf-preview-expand" onClick={() => setPreviewExpanded(value => !value)} aria-label={previewExpanded ? "Réduire l’aperçu" : "Agrandir l’aperçu"} title={previewExpanded ? "Réduire l’aperçu" : "Agrandir l’aperçu"}>
+              {previewExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            </button>
+          </div>
+          {previewExpanded && <div className="tf-preview-expanded-hint">Aperçu agrandi · appuyez sur Échap ou sur l’icône pour revenir à l’éditeur</div>}
+          <div className={`link-preview-frame ${previewMode === "desktop" ? "desktop" : "mobile"}`} style={{ background: draft.theme.background, color: draft.theme.text }}>
+            <div className="link-preview-profile">{selectedProfileMedia?.display_url ? <img src={selectedProfileMedia.display_url} alt="" /> : draft.avatar_url ? <img src={draft.avatar_url} alt="" /> : <span style={{ background: draft.theme.accent }}>{(draft.title || "M").slice(0, 1)}</span>}<b>{draft.title || "Ma Link Page"}</b><small>{draft.bio || "Votre bio apparaîtra ici."}</small></div>
+            <div className="tf-preview-links">{previewLinks.map(({ link, index }, visibleIndex) => <div className="tf-preview-reorder-row" key={link.id} draggable onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); setDragIndex(index); }} onDragEnd={() => setDragIndex(null)} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); event.stopPropagation(); if (dragIndex !== null) reorderLinks(dragIndex, index); setDragIndex(null); }}>
+              <span className="tf-preview-drag-handle" aria-hidden="true"><GripVertical size={14} /></span>
+              <div className="link-preview-button" style={{ background: draft.theme.card, color: draft.theme.text, borderColor: `${draft.theme.accent}35` }}>{link.label || "Votre bouton"}<ArrowRight size={13} /></div>
+              <div className="tf-preview-reorder-actions"><button type="button" aria-label={`Monter le lien ${link.label || index + 1}`} title="Monter" disabled={visibleIndex === 0} onClick={() => reorderLinks(index, previewLinks[visibleIndex - 1]!.index)}><ChevronUp size={13} /></button><button type="button" aria-label={`Descendre le lien ${link.label || index + 1}`} title="Descendre" disabled={visibleIndex === previewLinks.length - 1} onClick={() => reorderLinks(index, previewLinks[visibleIndex + 1]!.index)}><ChevronDown size={13} /></button></div>
+            </div>)}</div>
+            {draft.sections.map((section, index) => { const item = section.mediaId === null ? undefined : assetById.get(section.mediaId); return <div className="tf-preview-reorder-row tf-preview-section-row" key={section.id} draggable onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", String(index)); setDragSectionIndex(index); }} onDragEnd={() => setDragSectionIndex(null)} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); event.stopPropagation(); if (dragSectionIndex !== null) reorderSections(dragSectionIndex, index); setDragSectionIndex(null); }}>
+              <span className="tf-preview-drag-handle" aria-hidden="true"><GripVertical size={14} /></span>
+              <div className="tf-preview-section" style={{ background: draft.theme.card }}>{section.title && <b>{section.title}</b>}{section.body && <small>{section.body}</small>}{item?.display_url && (section.type === "video" ? <video src={item.display_url} controls muted playsInline /> : <img src={item.display_url} alt={section.title || item.title} />)}{!item && section.type !== "text" && <small>Sélectionnez un média</small>}</div>
+              <div className="tf-preview-reorder-actions"><button type="button" aria-label={`Monter la section ${section.title || index + 1}`} title="Monter" disabled={index === 0} onClick={() => moveSection(index, -1)}><ChevronUp size={13} /></button><button type="button" aria-label={`Descendre la section ${section.title || index + 1}`} title="Descendre" disabled={index === draft.sections.length - 1} onClick={() => moveSection(index, 1)}><ChevronDown size={13} /></button></div>
+            </div>; })}
+            <small className="tf-preview-public-status">{draft.is_active ? "Publié · modifications non enregistrées" : "Brouillon privé"}</small>
+          </div>
+        </aside>
       </div>
     </div>
     {mediaPicker && <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setMediaPicker(null); }}><div className="modal-card wide tf-library-picker" role="dialog" aria-modal="true" aria-label="Choisir un média dans la Bibliothèque"><div className="modal-top"><div><div className="eyebrow">BIBLIOTHÈQUE MULTIMÉDIA</div><h2>Réutiliser un média existant</h2></div><button className="icon-button" onClick={() => setMediaPicker(null)} aria-label="Fermer"><X size={18} /></button></div><div className="tf-library-picker-grid">{loadingMedia && <Loader2 className="spin" />}{media.map(item => <button key={item.id} className="tf-library-picker-item" onClick={() => chooseMedia(item)}>{item.display_url ? item.media_type === "video" ? <video src={item.display_url} muted playsInline /> : <img src={item.display_url} alt="" /> : <ImageIcon size={22} />}<b>{item.title}</b><small>{item.media_type} · {item.mime_type ?? "type inconnu"}</small></button>)}{!loadingMedia && !media.length && <p>Votre Bibliothèque ne contient pas encore de média. Importez-en un depuis cet éditeur ou la Bibliothèque.</p>}</div><div className="tf-library-picker-upload"><label className="btn-primary upload-button">Importer un nouveau média<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden disabled={uploading} onChange={importMedia} /></label>{uploading && <div className="tf-upload-progress"><span>{uploadName || "Import"}</span><b>{uploadProgress}%</b><i><em style={{ width: `${uploadProgress}%` }} /></i></div>}</div></div></div>}
