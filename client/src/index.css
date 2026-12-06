@@ -1006,3 +1006,32 @@
   .google-auth-button .google-g { left: 12px; }
   .google-auth-button > svg { right: 12px; }
 }
+
+/* Navigation du dashboard rétractable sur ordinateur, sans affecter le tiroir mobile. */
+.sidebar-collapse-toggle { display:grid; place-items:center; flex:0 0 auto; width:28px; height:28px; border:1px solid transparent; border-radius:7px; background:transparent; color:#858598; transition:background .15s,color .15s,border-color .15s; }
+.sidebar-collapse-toggle:hover { border-color:#e9e6f6; background:#f5f3ff; color:#6555d9; }
+.sidebar-collapse-toggle:focus-visible { outline:2px solid #8170e8; outline-offset:2px; }
+@media(min-width:851px) {
+  .tf-sidebar { transition:width .2s var(--ease-out),padding .2s var(--ease-out); }
+  .tf-main { transition:margin-left .2s var(--ease-out); }
+  .tf-shell.nav-collapsed .tf-sidebar { width:76px; padding-inline:8px; }
+  .tf-shell.nav-collapsed .tf-main { margin-left:76px; }
+  .tf-shell.nav-collapsed .brand-row { justify-content:center; gap:6px; padding-inline:0; }
+  .tf-shell.nav-collapsed .brand-word,
+  .tf-shell.nav-collapsed .workspace-label,
+  .tf-shell.nav-collapsed .workspace-switch>svg,
+  .tf-shell.nav-collapsed .nav-caption,
+  .tf-shell.nav-collapsed .nav-item>span,
+  .tf-shell.nav-collapsed .nav-count,
+  .tf-shell.nav-collapsed .user-meta,
+  .tf-shell.nav-collapsed .connected-status>span:nth-child(2) { display:none; }
+  .tf-shell.nav-collapsed .workspace-switch { justify-content:center; padding-inline:0; }
+  .tf-shell.nav-collapsed .nav-item { justify-content:center; gap:0; padding-inline:0; }
+  .tf-shell.nav-collapsed .connected-status { justify-content:center; gap:7px; padding-inline:0; }
+  .tf-shell.nav-collapsed .sidebar-user { justify-content:center; flex-wrap:wrap; gap:6px; padding-inline:0; }
+}
+@media(max-width:850px) { .sidebar-collapse-toggle { display:none; } }
+.tf-compose-upload { justify-self:start; margin-top:-4px; }
+.tf-compose-upload-progress { color:#7665d8; font-size:10px; line-height:1.5; }
+.dark .sidebar-collapse-toggle { color:#aaa9ba; }
+.dark .sidebar-collapse-toggle:hover { border-color:#454353; background:#343246; color:#c6bcff; }
