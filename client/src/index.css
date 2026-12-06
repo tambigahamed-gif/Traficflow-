@@ -921,6 +921,7 @@
 .brand-lockup { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-lockup.large { gap: 13px; }
 .brand-lockup .brand-word { white-space: nowrap; }
+.tf-auth-card > .auth-back { display: flex; width: fit-content; margin: 0 0 22px; }
 .tf-auth-card > .brand-lockup.large { margin: 4px 0 20px; }
 .tf-onboarding-brand > .brand-lockup { display: inline-flex; }
 .dark .brand-word { color: #f0eff8; }
