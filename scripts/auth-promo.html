@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, initial-scale=1" />
+<title>TrafficFlow — aperçu promo</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; margin: 0; overflow: hidden; }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f7f6ff; background: #11121c; }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: radial-gradient(ellipse at 12% 10%, rgba(106,79,198,.26), transparent 37%), radial-gradient(ellipse at 91% 92%, rgba(53,135,112,.13), transparent 38%), linear-gradient(135deg,#171622,#11141c 58%,#151c20); }
+  .stage::before,.stage::after { content:""; position:absolute; border:1px solid rgba(183,169,255,.09); border-radius:50%; pointer-events:none; }
+  .stage::before { width:740px;height:740px;left:-410px;top:-490px; }
+  .stage::after { width:760px;height:760px;right:-510px;bottom:-580px;border-color:rgba(117,212,170,.09); }
+  .topline { position:absolute; top:35px; left:62px; right:62px; display:flex; justify-content:space-between; align-items:center; color:#a9a4bc; font-size:16px; letter-spacing:.12em; font-weight:750; }
+  .topline .brand { display:flex; align-items:center; gap:10px; color:#f4f1ff; letter-spacing:-.03em; font-size:20px; }
+  .topline img { width:32px;height:32px; object-fit:contain; }
+  .demo-label { padding:8px 13px; border:1px solid rgba(174,157,255,.2); border-radius:99px; color:#c5bcff; background:rgba(93,72,163,.14); font-size:12px; letter-spacing:.08em; }
+  .scenes { position:absolute; inset:88px 62px 128px; }
+  .scene { position:absolute; inset:0; opacity:0; transform:translateY(10px) scale(.985); will-change:opacity,transform; }
+  .window { height:100%; border:1px solid rgba(207,199,245,.17); border-radius:24px; background:linear-gradient(140deg,rgba(37,35,52,.96),rgba(26,29,39,.96)); box-shadow:0 32px 100px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04); overflow:hidden; }
+  .window-head { height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; border-bottom:1px solid rgba(211,205,235,.1); }
+  .window-title { display:flex; align-items:center; gap:13px; color:#f5f3ff; font-size:19px; font-weight:750; }
+  .window-title .dot { width:9px;height:9px;border-radius:50%;background:#8d7aff;box-shadow:0 0 14px #8d7aff; }
+  .workspace-chip { padding:8px 12px; border:1px solid rgba(183,171,246,.14); border-radius:9px; color:#aaa4bf; font-size:13px; }
+  .window-body { padding:24px; }
+  .micro-title { color:#9d96b5; font-size:13px; font-weight:800; letter-spacing:.14em; }
+  .micro-sub { color:#9692a6; font-size:17px; }
+  .account-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; margin-top:20px; }
+  .account-card { height:212px; padding:22px; border:1px solid rgba(206,198,239,.12); border-radius:18px; background:rgba(255,255,255,.035); opacity:0; transform:translateY(25px); }
+  .account-card-top { display:flex;align-items:center;gap:14px; }
+  .account-icon { width:48px;height:48px;display:grid;place-items:center;border-radius:15px;font-size:20px;font-weight:800; }
+  .ig { color:#ffb0da;background:linear-gradient(135deg,#58365f,#342846); }
+  .tt { color:#f4f1ff;background:linear-gradient(135deg,#423d50,#292a37); }
+  .yt { color:#ffb2b2;background:linear-gradient(135deg,#643a43,#382a36); }
+  .account-name { color:#f2effa;font-size:20px;font-weight:750; }
+  .account-type { margin-top:5px;color:#9893a8;font-size:14px; }
+  .account-divider { height:1px;margin:21px 0 16px;background:rgba(255,255,255,.08); }
+  .account-status { display:flex;align-items:center;gap:9px;color:#c2bece;font-size:14px; }
+  .account-status i { width:7px;height:7px;border-radius:50%;background:#8d7aff; }
+  .workspace-foot { margin-top:18px;color:#8c899b;font-size:14px; }
+  .calendar-layout { display:grid;grid-template-columns:1.65fr 1fr;gap:19px; }
+  .calendar-card,.post-detail { min-height:268px;padding:20px;border:1px solid rgba(206,198,239,.13);border-radius:17px;background:rgba(255,255,255,.035); }
+  .month-row { display:flex;justify-content:space-between;align-items:center;margin-bottom:17px;color:#f0edf8;font-size:18px;font-weight:750; }
+  .month-row span:last-child { color:#a49db4;font-size:13px;font-weight:500; }
+  .calendar-grid { display:grid;grid-template-columns:repeat(7,1fr);gap:7px; }
+  .day { position:relative;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.055);border-radius:8px;color:#a7a2b4;font-size:13px; }
+  .day.selected { border-color:rgba(147,128,255,.5);background:rgba(116,94,221,.18);color:#e3dcff; }
+  .calendar-post { position:absolute;left:4px;right:4px;bottom:4px;height:5px;border-radius:4px;background:#8b7aff;opacity:0; }
+  .post-detail { display:flex;flex-direction:column;justify-content:space-between; }
+  .post-preview { height:102px;display:grid;grid-template-columns:76px 1fr;gap:13px;align-items:center;padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.03); }
+  .post-image { width:76px;height:76px;border-radius:9px;background:linear-gradient(135deg,#745fd5,#4a9a8a); }
+  .post-lines i { display:block;height:7px;margin:9px 0;border-radius:6px;background:rgba(220,215,237,.2); }
+  .post-lines i:first-child { width:92%; }.post-lines i:last-child { width:66%; }
+  .scheduled { align-self:flex-start;padding:8px 11px;border:1px solid rgba(129,205,169,.22);border-radius:99px;background:rgba(48,119,88,.13);color:#9ad7b5;font-size:12px; }
+  .link-layout { display:grid;grid-template-columns:1fr .8fr;gap:20px;align-items:center; }
+  .link-editor { height:267px;padding:21px;border:1px solid rgba(206,198,239,.12);border-radius:17px;background:rgba(255,255,255,.035); }
+  .editor-row { display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;color:#eeeaf6;font-size:16px;font-weight:700; }
+  .edit-pill { padding:6px 9px;border-radius:8px;background:rgba(124,103,232,.16);color:#c3b8ff;font-size:11px; }
+  .editor-field { margin-top:12px;padding:10px 12px;border:1px solid rgba(206,198,239,.12);border-radius:9px;color:#9e99ad;font-size:12px; }
+  .phone-wrap { display:grid;place-items:center; }
+  .phone { width:177px;height:273px;padding:9px;border:2px solid #4a465b;border-radius:27px;background:#11121b;box-shadow:0 22px 55px rgba(0,0,0,.32); }
+  .phone-screen { height:100%;padding:17px 12px;border-radius:19px;background:linear-gradient(155deg,#302b46,#1e2930);text-align:center; }
+  .profile-avatar { width:43px;height:43px;margin:0 auto 8px;border:2px solid rgba(184,171,255,.55);border-radius:50%;background:linear-gradient(135deg,#8872f1,#57a990); }
+  .profile-name { color:#f4f1fa;font-size:14px;font-weight:800; }
+  .profile-bio { margin:5px 0 13px;color:#aaa6b7;font-size:9px; }
+  .link-button { margin:7px 0;padding:8px 6px;border:1px solid rgba(205,194,255,.2);border-radius:8px;background:rgba(255,255,255,.065);color:#edeafa;font-size:9px;opacity:0;transform:translateY(8px); }
+  .dashboard-layout { display:grid;grid-template-columns:1.4fr .8fr;gap:18px; }
+  .dash-panel,.dash-side { min-height:265px;padding:21px;border:1px solid rgba(206,198,239,.12);border-radius:17px;background:rgba(255,255,255,.035); }
+  .dash-title { color:#f2eff9;font-size:17px;font-weight:750; }
+  .dash-desc { margin-top:6px;color:#9994a9;font-size:13px; }
+  .chart { height:153px;display:flex;align-items:flex-end;gap:13px;margin-top:15px;padding:10px 8px 0;border-bottom:1px solid rgba(255,255,255,.12); }
+  .bar { flex:1;max-width:52px;height:10%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#a695ff,#6253ba);transform-origin:bottom; }
+  .dash-side { display:flex;flex-direction:column;justify-content:space-between; }
+  .mini-stat { padding:13px;border:1px solid rgba(206,198,239,.1);border-radius:11px;background:rgba(255,255,255,.025); }
+  .mini-stat span { display:block;color:#9792a7;font-size:11px; }
+  .mini-stat b { display:block;margin-top:6px;color:#d8d1ff;font-size:15px; }
+  .ending-brand { display:flex;justify-content:center;align-items:center;gap:12px;margin-top:15px;opacity:0;transform:translateY(12px); }
+  .ending-brand img { width:40px;height:40px;object-fit:contain; }
+  .ending-brand strong { font-size:22px;letter-spacing:-.04em; }
+  .ending-brand em { color:#a99cff;font-style:normal; }
+  .caption { position:absolute;left:62px;right:62px;bottom:44px;min-height:61px;display:flex;justify-content:center;align-items:center;padding:10px 20px;border:1px solid rgba(194,180,255,.17);border-radius:14px;background:rgba(29,27,41,.89);box-shadow:0 12px 35px rgba(0,0,0,.2);color:#f6f4fb;text-align:center;font-size:27px;font-weight:760;letter-spacing:-.025em;opacity:0;transform:translateY(8px); }
+  .caption span { color:#b5a7ff; }
+  .final-lockup { position:absolute;right:24px;top:16px;display:flex;align-items:center;gap:8px;color:#b6afca;font-size:13px;opacity:0; }
+  .final-lockup img { width:23px;height:23px;object-fit:contain; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="topline"><div class="brand"><img src="../client/public/brand/trafficflow-logo-mark.png" alt="" /><span>TrafficFlow</span></div><div class="demo-label">APERÇU DU PRODUIT</div></div>
+  <div class="scenes">
+    <section class="scene" id="scene-accounts">
+      <div class="window"><div class="window-head"><div class="window-title"><i class="dot"></i>Mes comptes sociaux</div><div class="workspace-chip">Workspace · Atelier Nord</div></div>
+      <div class="window-body"><div class="micro-title">VOTRE ESPACE, VOS COMPTES</div><div class="micro-sub" style="margin-top:7px">Retrouvez vos profils dans un seul Workspace.</div>
+        <div class="account-grid">
+          <article class="account-card" data-account="0"><div class="account-card-top"><div class="account-icon ig">◎</div><div><div class="account-name">Instagram</div><div class="account-type">Compte social</div></div></div><div class="account-divider"></div><div class="account-status"><i></i> Fiche dans votre Workspace</div></article>
+          <article class="account-card" data-account="1"><div class="account-card-top"><div class="account-icon tt">♪</div><div><div class="account-name">TikTok</div><div class="account-type">Compte social</div></div></div><div class="account-divider"></div><div class="account-status"><i></i> Fiche dans votre Workspace</div></article>
+          <article class="account-card" data-account="2"><div class="account-card-top"><div class="account-icon yt">▶</div><div><div class="account-name">YouTube</div><div class="account-type">Compte social</div></div></div><div class="account-divider"></div><div class="account-status"><i></i> Fiche dans votre Workspace</div></article>
+        </div><div class="workspace-foot">Un espace organisé, sans mélanger les données de vos Workspaces.</div>
+      </div></div>
+    </section>
+    <section class="scene" id="scene-calendar">
+      <div class="window"><div class="window-head"><div class="window-title"><i class="dot"></i>Calendrier éditorial</div><div class="workspace-chip">Atelier Nord · Juin</div></div>
+      <div class="window-body"><div class="micro-title">DE L’IDÉE À LA PLANIFICATION</div><div class="micro-sub" style="margin:7px 0 16px">Préparez vos contenus et organisez votre calendrier.</div>
+        <div class="calendar-layout"><div class="calendar-card"><div class="month-row"><span>Juin 2026</span><span>←　→</span></div><div class="calendar-grid" id="calendar-grid"></div></div>
+          <div class="post-detail"><div><div class="micro-title">CONTENU EN PRÉPARATION</div><div class="post-preview" style="margin-top:14px"><div class="post-image"></div><div class="post-lines"><i></i><i></i></div></div><div style="margin-top:12px;color:#dad6e4;font-size:14px">Idée de publication</div></div><div class="scheduled">À planifier · brouillon</div></div>
+        </div>
+      </div></div>
+    </section>
+    <section class="scene" id="scene-linkpage">
+      <div class="window"><div class="window-head"><div class="window-title"><i class="dot"></i>Link Pages</div><div class="workspace-chip">Personnalisez votre page</div></div>
+      <div class="window-body"><div class="micro-title">VOS LIENS, À VOTRE IMAGE</div><div class="micro-sub" style="margin:7px 0 16px">Créez une page de liens facile à partager.</div>
+        <div class="link-layout"><div class="link-editor"><div class="editor-row"><span>Ma Link Page</span><span class="edit-pill">Modifier</span></div><div class="editor-field">Nom de la page · atelier-nord</div><div class="editor-field">Description · Créations & inspirations</div><div class="editor-field">Lien · Boutique en ligne</div><div class="editor-field">Lien · Prendre rendez-vous</div></div>
+          <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="profile-avatar"></div><div class="profile-name">Atelier Nord</div><div class="profile-bio">Créations & inspirations</div><div class="link-button" data-link="0">Découvrir la boutique　↗</div><div class="link-button" data-link="1">Prendre rendez-vous　↗</div><div class="link-button" data-link="2">Suivre nos actualités　↗</div></div></div></div>
+        </div>
+      </div></div>
+    </section>
+    <section class="scene" id="scene-dashboard">
+      <div class="window"><div class="window-head"><div class="window-title"><i class="dot"></i>Vue d’ensemble</div><div class="workspace-chip">Workspace · Atelier Nord</div></div>
+      <div class="window-body"><div class="micro-title">TOUT AU MÊME ENDROIT</div><div class="micro-sub" style="margin:7px 0 16px">Comptes, contenus, Link Pages et activité.</div>
+        <div class="dashboard-layout"><div class="dash-panel"><div class="dash-title">Activité du Workspace</div><div class="dash-desc">Aperçu visuel — les données varient selon votre activité.</div><div class="chart" id="chart"></div></div><div class="dash-side"><div class="mini-stat"><span>Comptes & contenus</span><b>Organisés par Workspace</b></div><div class="mini-stat"><span>Link Pages</span><b>Votre identité, vos liens</b></div><div class="mini-stat"><span>Contrôle</span><b>Vous gardez la main</b></div></div></div>
+        <div class="ending-brand" id="ending-brand"><img src="../client/public/brand/trafficflow-logo-mark.png" alt="" /><strong>Traffic<span>Flow</span><em> · Tous vos réseaux, un seul cockpit.</em></strong></div>
+      </div></div>
+    </section>
+  </div>
+  <div class="caption" id="caption"></div>
+</div>
+<script>
+  const captions = [
+    'Tous vos comptes,&nbsp;<span>au même endroit.</span>',
+    'Préparez et planifiez&nbsp;<span>vos contenus.</span>',
+    'Créez une&nbsp;<span>Link Page</span>&nbsp;à votre image.',
+    'Tous vos réseaux,&nbsp;<span>un seul cockpit.</span>'
+  ];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const caption = document.getElementById('caption');
+  const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+  const ease = x => { x=clamp(x); return x*x*(3-2*x); };
+  const mix = (a,b,p) => a+(b-a)*p;
+  const setOpacity = (element, value, y=0) => { if(!element)return; element.style.opacity=String(clamp(value)); element.style.transform=`translateY(${y}px)`; };
+  const grid=document.getElementById('calendar-grid');
+  ['L','M','M','J','V','S','D',1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].forEach((day,i)=>{ const cell=document.createElement('div'); cell.className='day'+(day===18?' selected':''); cell.textContent=day; if(day===18){ const bar=document.createElement('i');bar.className='calendar-post';cell.appendChild(bar); } grid.appendChild(cell); });
+  const chart=document.getElementById('chart');
+  [38,57,45,72,62,88,74,100].forEach((height)=>{const bar=document.createElement('i');bar.className='bar';bar.dataset.height=height;chart.appendChild(bar);});
+  window.setFrameTime = time => {
+    const t=((time%12)+12)%12;
+    const starts=[0,3,6,9];
+    let visible=[0,0,0,0];
+    starts.forEach((start,i)=>{ const local=t-start; if(local>=0&&local<3) visible[i]=Math.min(ease(local/.25),ease((3-local)/.25)); });
+    scenes.forEach((scene,i)=>{scene.style.opacity=String(visible[i]);scene.style.transform=`translateY(${(1-visible[i])*10}px) scale(${.985+.015*visible[i]})`;});
+    const active=visible.indexOf(Math.max(...visible));
+    const local=active===0?t:t-starts[active];
+    setOpacity(caption,visible[active],6*(1-visible[active])); caption.innerHTML=captions[active];
+    if(active===0){ document.querySelectorAll('.account-card').forEach((el,i)=>{const p=ease((local-(.32+i*.28))/.55);setOpacity(el,p,24*(1-p));}); }
+    if(active===1){const p=ease((local-.45)/.7);const post=document.querySelector('.calendar-post');if(post){post.style.opacity=String(p);post.style.transform=`scaleX(${.4+.6*p})`;post.style.transformOrigin='left center';}document.querySelectorAll('.day').forEach((el,i)=>{if(el.classList.contains('selected'))el.style.boxShadow=`0 0 ${12*p}px rgba(151,128,255,${.3*p})`;});}
+    if(active===2){document.querySelectorAll('.link-button').forEach((el,i)=>{const p=ease((local-(.35+i*.35))/.48);setOpacity(el,p,9*(1-p));});}
+    if(active===3){document.querySelectorAll('.bar').forEach((bar,i)=>{const p=ease((local-.2-i*.08)/.7);bar.style.height=`${Number(bar.dataset.height)*p}%`;});const p=ease((local-1.9)/.55);setOpacity(document.getElementById('ending-brand'),p,12*(1-p));}
+  };
+  window.setFrameTime(0);
+</script>
+</body>
+</html>
