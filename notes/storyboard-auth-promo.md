@@ -2,7 +2,7 @@
 
 **Usage :** vidéo intégrée dans le panneau droit des pages d’authentification.
 **Format :** animation Motion Graphics 16:9, 12 secondes, muette, sous-titrage intégré, en boucle.
-**Direction :** interface sombre actuelle de TrafficFlow, fond prune/ardoise, accent violet, vert réservé aux validations; animation précise et calme, lisible dans un lecteur d’environ 390 × 220 px.
+**Direction :** interface sombre actuelle de TrafficFlow, fond prune/ardoise, accent violet, vert réservé aux validations; animation précise et calme, lisible dans un panneau vidéo 16:9 pouvant atteindre environ 580 × 326 px sur grand écran.
 **Exactitude :** démonstration illustrative des fonctions du produit, sans chiffres de performance inventés ni fausses publications envoyées.
 
 | Temps | Scène / message | Animation et contenu visible |
@@ -15,3 +15,5 @@
 **Accessibilité et intégration :** lecture muette (`muted`, `playsInline`, boucle), vignette de poster fournie, bouton pause/lecture visible, arrêt de l’animation en cas de préférence `prefers-reduced-motion`. Le texte reste présent dans la page hors de la vidéo pour les lecteurs d’écran.
 
 **Référence visuelle du produit :** page d’inscription TrafficFlow consultée le 6 décembre 2026 : https://trafficflow-iota.vercel.app/inscription. Capture locale de référence : `/home/ubuntu/screenshots/trafficflow-iota_ver_2026-12-06_16-08-40_2506.webp`.
+
+**Référence de placement demandée :** écran de connexion LinkScale consulté le 6 décembre 2026 : https://dashboard.linkscale.to/users/login?ut_ofm=10. Sa composition réserve le côté droit à un grand panneau sombre pleine hauteur, place la maquette du produit au centre et ancre le texte promotionnel en bas; TrafficFlow reprend cette organisation, pas la palette ni l’identité graphique de LinkScale. Capture locale : `/home/ubuntu/screenshots/dashboard_linkscale__2026-12-06_16-27-19_1529.webp`.
