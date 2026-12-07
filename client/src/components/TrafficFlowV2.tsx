@@ -64,7 +64,7 @@ export function AuthGate({ inviteToken }: { inviteToken: string }) {
     }
   }
 
-  return <main className="tf-login"><div className="login-card tf-auth-card"><BrandMark large /><div className="eyebrow">SOCIAL CONTROL CENTER · TRAFFICFLOW V2</div>
+  return <main className="tf-login"><div className="login-card tf-auth-card"><BrandMark large wordmark /><div className="eyebrow">SOCIAL CONTROL CENTER · TRAFFICFLOW V2</div>
     <h1>{mode === "login" ? <>Tous vos réseaux.<br /><span>Un seul cockpit.</span></> : mode === "signup" ? <>Votre espace.<br /><span>Votre équipe.</span></> : <>Récupérez votre<br /><span>accès sécurisé.</span></>}</h1>
     <p>{mode === "login" ? "Connectez-vous à votre espace pour retrouver vos comptes, contenus et publications." : mode === "signup" ? "Créez un workspace privé, prêt à accueillir votre équipe." : "Recevez un lien sécurisé pour choisir un nouveau mot de passe."}</p>
     {inviteToken && <div className="tf-invite-preview"><Mail size={16} /><span>Un lien d’invitation est présent. Connectez-vous ou créez un compte avec <b>l’adresse e-mail à laquelle il a été envoyé</b>; son acceptation sera vérifiée par Supabase.</span></div>}

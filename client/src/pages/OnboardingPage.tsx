@@ -61,7 +61,7 @@ export default function OnboardingPage() {
 
   return <main className="tf-onboarding-page">
     <section className="tf-onboarding-card" aria-labelledby="onboarding-title">
-      <div className="tf-onboarding-brand"><BrandMark large /><span className="brand-word">traffic<span>flow</span></span></div>
+      <div className="tf-onboarding-brand"><BrandMark large wordmark /></div>
       <div className="tf-onboarding-progress" aria-label={`Étape ${step + 1} sur 3`}>
         {stepLabels.map((label, index) => <div className={`tf-onboarding-step ${index === step ? "active" : index < step ? "done" : ""}`} key={label}><span>{index < step ? <Check size={13} /> : index + 1}</span><small>{label}</small></div>)}
       </div>
