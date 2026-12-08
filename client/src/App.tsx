@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppModeProvider } from "./contexts/AppModeContext";
 import Home from "./pages/Home";
 import LandingPage from "./pages/LandingPage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import AuthPage from "./pages/AuthPage";
 import LinkPagesPage, { PublicLinkPage } from "./pages/LinkPagesPage";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -17,6 +18,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/privacy-policy" component={PrivacyPolicyPage} />
       <Route path="/login" component={() => <AuthPage initialMode="login" />} />
       <Route path="/connexion" component={() => <AuthPage initialMode="login" />} />
       <Route path="/signup" component={() => <AuthPage initialMode="signup" />} />
