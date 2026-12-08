@@ -25,8 +25,3 @@ export const supabase = createClient<Database>(safeUrl, safeKey, {
 
 export type TrafficWorkspace = Database["public"]["Functions"]["trafficflow_get_my_workspaces"]["Returns"][number];
 export type WorkspaceRole = "owner" | "admin" | "manager" | "va";
-
-export async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-}

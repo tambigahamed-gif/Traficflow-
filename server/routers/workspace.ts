@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -6,6 +7,7 @@ import type { Json } from "../../shared/database.types";
 import { aiAssistants, media, posts, socialAccounts, users } from "../../drizzle/schema";
 import { getDb } from "../db";
 import type { TrpcContext } from "../_core/context";
+import { sendWorkspaceInvitationEmail } from "../integrations/invitation-email";
 import { protectedProcedure, router } from "../_core/trpc";
 
 const workspaceId = z.string().uuid();
@@ -41,14 +43,46 @@ export const workspaceRouter = router({
   }),
   invite: protectedProcedure.input(z.object({
     workspaceId, email: z.string().trim().email().max(320), role: z.enum(["admin", "manager", "va"]),
-    tokenHash: z.string().regex(/^[a-f0-9]{64}$/), permissions: z.record(z.string(), z.boolean()),
+    permissions: z.record(z.string(), z.boolean()),
   })).mutation(async ({ ctx, input }) => {
+    const supabase = requireSupabase(ctx);
+    const email = input.email.trim().toLowerCase();
+    const { data: workspace, error: workspaceError } = await supabase
+      .from("workspaces").select("name").eq("id", input.workspaceId).maybeSingle();
+    if (workspaceError || !workspace) throw new TRPCError({ code: "FORBIDDEN", message: "Workspace introuvable ou accès refusé." });
+
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
     const { data, error } = await requireSupabase(ctx).rpc("trafficflow_create_invitation", {
-      p_workspace_id: input.workspaceId, p_email: input.email, p_role: input.role,
-      p_token_hash: input.tokenHash, p_permissions: input.permissions,
+      p_workspace_id: input.workspaceId, p_email: email, p_role: input.role,
+      p_token_hash: tokenHash, p_permissions: input.permissions,
     });
     if (error) throwRpc(error);
-    return { id: data };
+    if (!data) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "L’invitation n’a pas pu être créée." });
+
+    try {
+      await sendWorkspaceInvitationEmail({
+        invitationId: data,
+        email,
+        workspaceName: workspace.name,
+        inviterName: ctx.user?.name?.trim() || "Un membre de votre équipe",
+        role: input.role,
+        token,
+      });
+    } catch (cause) {
+      const { error: revokeError } = await supabase.rpc("trafficflow_revoke_invitation", {
+        p_workspace_id: input.workspaceId,
+        p_invitation_id: data,
+      });
+      console.error("[Invitations] Email sending failed; invitation revoked", cause instanceof Error ? cause.message : "unknown_error", revokeError ? "revoke_failed" : "");
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: revokeError
+          ? "L’e-mail n’a pas pu être envoyé et l’invitation n’a pas pu être annulée. Révoquez-la dans la liste avant de réessayer."
+          : "L’e-mail n’a pas pu être envoyé. L’invitation a été annulée; vérifiez la configuration e-mail du serveur puis réessayez.",
+      });
+    }
+    return { id: data, emailSubmitted: true };
   }),
   setMember: protectedProcedure.input(z.object({
     workspaceId, userId: z.string().uuid(), role: z.enum(["admin", "manager", "va"]),
