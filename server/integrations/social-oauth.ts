@@ -290,7 +290,20 @@ async function identity(platform: SocialProvider, token: string, tokenBody: Reco
   };
   if (platform === "YouTube") { const body = await get("https://www.googleapis.com/youtube/v3/channels?part=id,snippet&mine=true"); return { id: String(body.items?.[0]?.id ?? ""), handle: String(body.items?.[0]?.snippet?.title ?? "YouTube") }; }
   if (platform === "LinkedIn") { const body = await get("https://api.linkedin.com/v2/userinfo"); return { id: String(body.sub ?? ""), handle: String(body.name ?? "LinkedIn") }; }
-  if (platform === "X") { const body = await get("https://api.x.com/2/users/me"); return { id: String(body.data?.id ?? ""), handle: String(body.data?.username ?? "X") }; }
+  if (platform === "X") {
+    let body: any;
+    try {
+      body = await get("https://api.x.com/2/users/me?user.fields=public_metrics");
+    } catch {
+      body = await get("https://api.x.com/2/users/me");
+    }
+    const followers = body.data?.public_metrics?.followers_count;
+    return {
+      id: String(body.data?.id ?? ""),
+      handle: String(body.data?.username ?? "X"),
+      followers: typeof followers === "number" ? followers : undefined,
+    };
+  }
   if (platform === "TikTok") return { id: String(tokenBody.open_id ?? ""), handle: String(tokenBody.open_id ?? "TikTok") };
   if (platform === "Threads") { const body = await get("https://graph.threads.com/v1.0/me?fields=id,username"); return { id: String(body.id ?? tokenBody.user_id ?? ""), handle: String(body.username ?? "Threads") }; }
   if (platform === "Instagram") { const body = await get("https://graph.instagram.com/v24.0/me?fields=user_id,username"); return { id: String(body.user_id ?? body.id ?? ""), handle: String(body.username ?? "Instagram") }; }
@@ -411,6 +424,7 @@ export function registerSocialOAuthRoutes(app: Application) {
         oauth_last_error: null,
         token_refreshed_at: null,
         oauth_scopes: Array.isArray(exchanged.body.scopes) ? exchanged.body.scopes.join(" ") : String(exchanged.body.scope ?? exchanged.body.scopes ?? ""),
+        ...("followers" in socialIdentity && typeof socialIdentity.followers === "number" ? { followers: socialIdentity.followers } : {}),
       } as any;
       const { data, error } = await (auth.client.from("social_accounts") as any).update(update)
         .eq("workspace_id", state.workspaceId).eq("id", state.accountId).eq("platform", platform).select("id").maybeSingle();

@@ -98,7 +98,20 @@ describe("social analytics collectors", () => {
             ],
           });
         }
-        if (url.includes("api.x.com/2/users")) {
+        if (url.includes("api.x.com/2/users/me")) {
+          return jsonResponse({
+            data: {
+              id: "x-account",
+              public_metrics: {
+                followers_count: 100,
+                following_count: 50,
+                tweet_count: 25,
+                listed_count: 3,
+              },
+            },
+          });
+        }
+        if (url.includes("api.x.com/2/users/") && url.includes("/tweets?")) {
           return jsonResponse({ data: [{ id: "x-post-1" }] });
         }
         if (url.includes("api.x.com/2/tweets/analytics")) {
@@ -135,7 +148,7 @@ describe("social analytics collectors", () => {
       collected: 5,
       unsupported: 0,
       failed: 0,
-      snapshots: 5,
+      snapshots: 6,
     });
     expect(admin.snapshots.map(snapshot => snapshot.source).sort()).toEqual([
       "facebook_page_insights",
@@ -143,7 +156,16 @@ describe("social analytics collectors", () => {
       "threads_user_insights",
       "tiktok_display_profile_totals",
       "x_post_analytics",
+      "x_profile_public_metrics",
     ]);
+    expect(
+      admin.snapshots.find(snapshot => snapshot.source === "x_profile_public_metrics")?.metrics
+    ).toEqual({
+      followers_count: 100,
+      following_count: 50,
+      tweet_count: 25,
+      listed_count: 3,
+    });
     expect(
       admin.snapshots.every(snapshot =>
         Object.values(snapshot.metrics as Record<string, number>).every(

@@ -247,49 +247,89 @@ async function collectTikTok(account: SocialAccount, token: string) {
 }
 
 async function collectX(account: SocialAccount, token: string) {
-  const postParams = new URLSearchParams({
-    max_results: "100",
-    "tweet.fields": "attachments,created_at",
-    expansions: "attachments.media_keys",
-    "media.fields": "media_key",
-  });
-  const posts = await providerJson(
-    `https://api.x.com/2/users/${encodeURIComponent(account.provider_account_id!)}/tweets?${postParams}`,
-    token
-  );
-  const ids = (posts.data ?? [])
-    .map((post: any) => String(post.id ?? ""))
-    .filter(Boolean);
-  if (!ids.length) return [];
-  const analyticsParams = new URLSearchParams({
-    ids: ids.join(","),
-    start_time: `${dayStart}T00:00:00Z`,
-    end_time: `${dayEnd}T00:00:00Z`,
-    granularity: "daily",
-    "analytics.fields":
-      "impressions,engagements,likes,replies,retweets,quotes,bookmarks,profile_visits,url_clicks,media_views",
-  });
-  const body = await providerJson(
-    `https://api.x.com/2/tweets/analytics?${analyticsParams}`,
-    token
-  );
-  const byDate = new Map<string, Record<string, number>>();
-  for (const item of (body.data ?? []) as any[]) {
-    const values = Array.isArray(item.timestamped_metrics)
-      ? item.timestamped_metrics
-      : [{ timestamp: item.timestamp, metrics: item.metrics }];
-    for (const value of values) {
-      const date = metricDate(value.timestamp, dayStart);
-      for (const [key, metricValue] of Object.entries(value.metrics ?? {}))
-        mergeMetricValue(byDate, date, `post_${key}`, metricValue);
+  const snapshots: AnalyticsSnapshot[] = [];
+  try {
+    const profile = await providerJson(
+      "https://api.x.com/2/users/me?user.fields=public_metrics",
+      token
+    );
+    const publicMetrics = profile.data?.public_metrics ?? {};
+    const metrics: Record<string, number> = {};
+    addMetric(metrics, "followers_count", publicMetrics.followers_count);
+    addMetric(metrics, "following_count", publicMetrics.following_count);
+    addMetric(metrics, "tweet_count", publicMetrics.tweet_count);
+    addMetric(metrics, "listed_count", publicMetrics.listed_count);
+    if (Object.keys(metrics).length) {
+      snapshots.push({
+        providerObjectId: account.provider_account_id!,
+        metricDate: dayEnd,
+        metrics,
+        source: "x_profile_public_metrics",
+      });
     }
+  } catch (error) {
+    console.warn(
+      "[Analytics] X profile metrics unavailable",
+      account.id,
+      error instanceof Error ? error.message : "unknown"
+    );
   }
-  return Array.from(byDate.entries()).map(([metricDate, metrics]) => ({
-    providerObjectId: account.provider_account_id!,
-    metricDate,
-    metrics,
-    source: "x_post_analytics",
-  }));
+
+  try {
+    const postParams = new URLSearchParams({
+      max_results: "100",
+      "tweet.fields": "attachments,created_at",
+      expansions: "attachments.media_keys",
+      "media.fields": "media_key",
+    });
+    const posts = await providerJson(
+      `https://api.x.com/2/users/${encodeURIComponent(account.provider_account_id!)}/tweets?${postParams}`,
+      token
+    );
+    const ids = (posts.data ?? [])
+      .map((post: any) => String(post.id ?? ""))
+      .filter(Boolean);
+    if (!ids.length) return snapshots;
+
+    const analyticsParams = new URLSearchParams({
+      ids: ids.join(","),
+      start_time: `${dayStart}T00:00:00Z`,
+      end_time: `${dayEnd}T00:00:00Z`,
+      granularity: "daily",
+      "analytics.fields":
+        "impressions,engagements,likes,replies,retweets,quotes,bookmarks,profile_visits,url_clicks,media_views",
+    });
+    const body = await providerJson(
+      `https://api.x.com/2/tweets/analytics?${analyticsParams}`,
+      token
+    );
+    const byDate = new Map<string, Record<string, number>>();
+    for (const item of (body.data ?? []) as any[]) {
+      const values = Array.isArray(item.timestamped_metrics)
+        ? item.timestamped_metrics
+        : [{ timestamp: item.timestamp, metrics: item.metrics }];
+      for (const value of values) {
+        const date = metricDate(value.timestamp, dayStart);
+        for (const [key, metricValue] of Object.entries(value.metrics ?? {}))
+          mergeMetricValue(byDate, date, `post_${key}`, metricValue);
+      }
+    }
+    snapshots.push(
+      ...Array.from(byDate.entries()).map(([metricDate, metrics]) => ({
+        providerObjectId: account.provider_account_id!,
+        metricDate,
+        metrics,
+        source: "x_post_analytics",
+      }))
+    );
+  } catch (error) {
+    console.warn(
+      "[Analytics] X post analytics unavailable",
+      account.id,
+      error instanceof Error ? error.message : "unknown"
+    );
+  }
+  return snapshots;
 }
 
 function dateParts(date: string) {
