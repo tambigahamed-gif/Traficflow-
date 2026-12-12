@@ -111,6 +111,15 @@ export default function Home() {
   const attemptedInvite = useRef("");
   const [newWorkspaceName, setNewWorkspaceName] = useState("");
   const [workspaceCreateOpen, setWorkspaceCreateOpen] = useState(false);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("openHelp") !== "1") return;
+    setHelpOpen(true);
+    url.searchParams.delete("openHelp");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   const [accountModal, setAccountModal] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
   const [oauthBusyAccountId, setOauthBusyAccountId] = useState<number | null>(null);

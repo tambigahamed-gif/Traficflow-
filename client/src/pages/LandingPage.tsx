@@ -79,26 +79,26 @@ const workflowSteps = [
   {
     number: "01",
     icon: Users,
-    title: "Connectez votre espace",
-    text: "Créez votre Workspace et préparez vos comptes sociaux avec les autorisations officielles.",
+    title: "Créez votre espace et connectez vos réseaux",
+    text: "Créez votre compte et votre Workspace, puis ajoutez vos profils. Autorisez TrafficFlow sur le site officiel du réseau : le statut « connecté » s’affiche seulement après validation.",
   },
   {
     number: "02",
-    icon: CalendarDays,
-    title: "Organisez votre contenu",
-    text: "Centralisez vos médias et planifiez vos contenus dans un calendrier lisible.",
+    icon: Image,
+    title: "Préparez votre contenu",
+    text: "Importez une image ou une vidéo dans la Bibliothèque — ou directement dans le compositeur — puis écrivez votre légende, ajoutez vos éléments et choisissez le compte concerné.",
   },
   {
     number: "03",
-    icon: Zap,
-    title: "Publiez avec contrôle",
-    text: "Vérifiez le compte, le contenu et son statut avant toute publication.",
+    icon: CalendarDays,
+    title: "Enregistrez ou programmez",
+    text: "Gardez le contenu en brouillon ou choisissez une date lorsque la programmation est disponible pour votre offre et ce réseau. Vérifiez ensuite le statut dans Publications ou le Calendrier; l’envoi dépend aussi du connecteur et des autorisations officiels.",
   },
   {
     number: "04",
     icon: BarChart3,
-    title: "Mesurez ce qui est réel",
-    text: "Consultez les données disponibles et repérez celles qui attendent une collecte.",
+    title: "Suivez les résultats réels",
+    text: "Consultez les statistiques effectivement renvoyées par les réseaux connectés. Les données en attente de collecte restent identifiées comme telles : TrafficFlow ne les invente pas.",
   },
 ];
 
@@ -308,11 +308,11 @@ export default function LandingPage() {
 
         <section id="fonctionnalites" className="landing-feature-grid">
           {features.map(({ icon: Icon, title, text, href }) => (
-            <Link key={title} href={href} className="landing-feature-card" data-reveal aria-label={`Découvrir ${title}`}>
+            <Link key={title} href={href} className="landing-feature-card" data-reveal>
               <span className="landing-feature-icon"><Icon size={20} aria-hidden="true" /></span>
               <h3>{title}</h3>
               <p>{text}</p>
-              <span className="landing-feature-link">Ouvrir la fonction <ArrowRight size={15} /></span>
+              <span className="landing-feature-link" aria-hidden="true"><ArrowRight size={16} /></span>
             </Link>
           ))}
         </section>
@@ -400,7 +400,7 @@ export default function LandingPage() {
 
         <section id="faq" className="landing-faq">
           <div className="landing-section-heading" data-reveal>
-            <span className="landing-eyebrow">CENTRE D’AIDE</span>
+            <span className="landing-eyebrow">FAQ</span>
             <h2>Les réponses<br /><em>sans détour.</em></h2>
             <p>Les fonctions dépendent de votre formule et de la configuration des connecteurs officiels.</p>
           </div>
@@ -435,7 +435,7 @@ export default function LandingPage() {
           <div className="landing-footer-support" aria-label="Options de support">
             <strong>Support</strong>
             <a href="mailto:shoppingchariow@gmail.com?subject=Support%20TrafficFlow"><Mail size={15} />Email</a>
-            <a href="#faq"><CircleHelp size={15} />Centre d’aide</a>
+            <a href="/dashboard?openHelp=1" aria-label="Accéder au Centre d’aide TrafficFlow"><CircleHelp size={15} />Centre d’aide</a>
           </div>
         </div>
         <small>© 2026 TrafficFlow. Conçu pour avancer.</small>

@@ -1126,3 +1126,17 @@
   .tf-landing .landing-platform-icon { animation: none !important; transition: none !important; }
   .tf-landing.reveal-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+
+/* Compact, text-free affordance for clickable feature cards */
+.tf-landing .landing-feature-card { display: block; padding-bottom: 52px; }
+.tf-landing .landing-feature-link { position: absolute; right: 22px; bottom: 19px; display: inline-flex; color: #705ee8; transition: transform .2s ease; }
+.tf-landing .landing-feature-card:hover .landing-feature-link { transform: translateX(3px); }
+.dark .tf-landing .landing-feature-link { color: #bdb4ff; }
+@media (max-width: 640px) {
+  .tf-landing .landing-feature-card { padding-bottom: 48px; }
+  .tf-landing .landing-feature-link { right: 19px; bottom: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-landing .landing-feature-link { transition: none !important; }
+}
