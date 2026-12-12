@@ -1040,3 +1040,89 @@
 .tf-compose-upload-progress { color:#7665d8; font-size:10px; line-height:1.5; }
 .dark .sidebar-collapse-toggle { color:#aaa9ba; }
 .dark .sidebar-collapse-toggle:hover { border-color:#454353; background:#343246; color:#c6bcff; }
+
+
+/* Landing page polish: consistent type, tighter rhythm, and scroll reveals */
+.tf-landing,
+.tf-landing * {
+  font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+.tf-landing .landing-hero h1,
+.tf-landing .landing-section-heading h2,
+.tf-landing .landing-platforms-heading h2,
+.tf-landing .landing-link-showcase h2,
+.tf-landing .landing-final h2 {
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.tf-landing .landing-section { padding-top: 76px; padding-bottom: 30px; }
+.tf-landing .landing-section-heading.centered { margin-bottom: 34px; }
+.tf-landing .landing-platforms { padding-top: 68px; padding-bottom: 30px; }
+.tf-landing .landing-feature-grid { padding-top: 22px; padding-bottom: 76px; gap: 16px; }
+.tf-landing .landing-workflow { padding-top: 76px; padding-bottom: 78px; }
+.tf-landing .landing-workflow-grid { margin-top: 34px; gap: 14px; }
+.tf-landing .landing-workflow-card { min-height: 205px; padding: 22px 20px; }
+.tf-landing .landing-audiences { padding-top: 76px; padding-bottom: 80px; }
+.tf-landing .landing-audience-grid { margin-top: 32px; gap: 14px; }
+.tf-landing .landing-audience-grid article { padding: 22px 21px; }
+.tf-landing .landing-link-showcase { margin-bottom: 76px; }
+.tf-landing .landing-pricing { padding-top: 78px; padding-bottom: 78px; }
+.tf-landing .landing-plan-grid { gap: 14px; }
+.tf-landing .landing-plan { padding: 24px 19px; }
+.tf-landing .landing-faq { padding-top: 80px; padding-bottom: 80px; gap: 72px; }
+.tf-landing .landing-faq-row { padding: 18px 0; }
+.tf-landing .landing-final { margin-bottom: 74px; padding-block: 62px; }
+.tf-landing .landing-footer { padding-top: 27px; padding-bottom: 32px; }
+.tf-landing .landing-footer-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; margin: 22px 0 18px; }
+.tf-landing .landing-footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.tf-landing .landing-footer-support { display: grid; grid-template-columns: repeat(2, auto); align-items: center; gap: 10px 16px; flex: 0 0 auto; }
+.tf-landing .landing-footer-support strong { grid-column: 1 / -1; color: #58566f; font-size: 12px; }
+.tf-landing .landing-footer-support a { display: inline-flex; align-items: center; gap: 6px; color: #77758b; text-decoration: none; }
+.tf-landing .landing-footer-support a:hover { color: #6656d1; }
+.tf-landing .landing-platform-card { transition: transform .28s var(--ease-out), border-color .2s, box-shadow .2s; }
+.tf-landing .landing-platform-card:hover { transform: translateY(-4px); }
+.tf-landing .landing-platform-icon { transition: transform .3s var(--ease-out); }
+.tf-landing .landing-platform-card:hover .landing-platform-icon { transform: translateY(-2px) rotate(-5deg) scale(1.06); }
+.tf-landing .landing-how-link { display: inline-flex; align-items: center; gap: 7px; }
+.tf-landing .landing-how-link svg { animation: landing-nudge-down 1.8s ease-in-out infinite; }
+@keyframes landing-nudge-down { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(3px); } }
+.tf-landing.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .55s ease var(--reveal-delay, 0ms), transform .55s var(--ease-out) var(--reveal-delay, 0ms);
+  animation: none !important;
+}
+.tf-landing.reveal-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+.dark .tf-landing .landing-footer-support strong { color: #e7e5f0; }
+.dark .tf-landing .landing-footer-support a { color: #b2b0c1; }
+@media (max-width: 900px) {
+  .tf-landing .landing-faq { gap: 45px; }
+  .tf-landing .landing-footer-main { gap: 22px; }
+}
+@media (max-width: 640px) {
+  .tf-landing .landing-announcement { gap: 8px; }
+  .tf-landing .landing-announcement > span { max-width: 58%; line-height: 1.35; }
+  .tf-landing .landing-how-link { white-space: nowrap; font-size: 10px; }
+  .tf-landing .landing-section { padding: 58px 20px 24px; }
+  .tf-landing .landing-platforms { padding: 54px 20px 24px; }
+  .tf-landing .landing-feature-grid { padding: 18px 20px 54px; gap: 12px; }
+  .tf-landing .landing-workflow,
+  .tf-landing .landing-audiences { padding: 60px 20px; }
+  .tf-landing .landing-workflow-grid,
+  .tf-landing .landing-audience-grid { grid-template-columns: 1fr; margin-top: 26px; }
+  .tf-landing .landing-workflow-card { min-height: 0; }
+  .tf-landing .landing-link-showcase { margin: 0 20px 56px; padding: 32px 22px; }
+  .tf-landing .landing-pricing { padding: 60px 20px; }
+  .tf-landing .landing-faq { padding: 60px 20px; gap: 30px; }
+  .tf-landing .landing-final { margin: 0 20px 54px; padding: 36px 22px; }
+  .tf-landing .landing-footer { padding: 24px 20px 28px; }
+  .tf-landing .landing-footer-main { flex-direction: column; gap: 22px; }
+  .tf-landing .landing-footer-links { gap: 12px 16px; }
+  .tf-landing .landing-footer-support { gap: 9px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-landing .landing-how-link svg,
+  .tf-landing .landing-platform-card,
+  .tf-landing .landing-platform-icon { animation: none !important; transition: none !important; }
+  .tf-landing.reveal-ready [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
