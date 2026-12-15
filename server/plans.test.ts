@@ -39,8 +39,8 @@ describe("paiements", () => {
     expect(migration).toContain("amount_mismatch");
     expect(migration).toMatch(/revoke all on function public\.trafficflow_apply_payment_result[^;]*from public,anon,authenticated/);
   });
-  it("refuse tout webhook tant que l'adaptateur officiel n'est pas implémenté", () => {
-    expect(SASPAY_ADAPTER_IMPLEMENTED).toBe(false);
+  it("active l'adaptateur officiel et refuse toujours les webhooks non vérifiés", () => {
+    expect(SASPAY_ADAPTER_IMPLEMENTED).toBe(true);
     expect(verifySaspayWebhook(Buffer.from("{}"), {})).toBeNull();
   });
 });

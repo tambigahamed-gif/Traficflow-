@@ -7,7 +7,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { getSupabaseAdmin } from "./supabaseAdmin";
-import { verifySaspayWebhook } from "../integrations/saspay";
+import { resolveSaspayPaymentResult, verifySaspayPayment, verifySaspayWebhook } from "../integrations/saspay";
 import { refreshExpiringSocialTokens, registerSocialOAuthRoutes } from "../integrations/social-oauth";
 import { runAnalyticsCollectors } from "../integrations/social-analytics";
 import { runPublicationWorker } from "../workers/publication-worker";
@@ -33,9 +33,19 @@ export async function createApp({ attachFrontend }: AppOptions = {}): Promise<Ap
   app.post("/api/webhooks/saspay", express.raw({ type: "*/*", limit: "1mb" }), async (req: Request, res: Response) => {
     const admin = getSupabaseAdmin();
     if (!admin) return void res.status(503).json({ error: "not_configured" });
-    const verified = verifySaspayWebhook(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), req.headers);
+    const event = verifySaspayWebhook(Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), req.headers);
     // Refus par défaut : sans signature officielle vérifiée, aucun abonnement n'est jamais activé.
-    if (!verified) return void res.status(401).json({ error: "invalid_signature" });
+    if (!event) return void res.status(401).json({ error: "invalid_signature" });
+    if (!event.providerTransactionId) return void res.status(200).json({ ok: true, ignored: true });
+    let verified;
+    try {
+      const payment = await verifySaspayPayment(event.providerTransactionId);
+      verified = resolveSaspayPaymentResult(event, payment);
+    } catch (cause) {
+      console.error("[Billing] SasPay verification failed:", cause instanceof Error ? cause.message : "unknown");
+      return void res.status(502).json({ error: "provider_verification_failed" });
+    }
+    if (!verified) return void res.status(200).json({ ok: true, ignored: true });
     const { data, error } = await admin.rpc("trafficflow_apply_payment_result", {
       p_provider: "saspay", p_event_id: verified.eventId, p_reference: verified.reference,
       p_provider_transaction_id: verified.providerTransactionId, p_amount_usd: verified.amountUsd,
