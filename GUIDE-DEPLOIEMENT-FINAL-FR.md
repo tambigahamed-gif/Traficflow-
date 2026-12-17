@@ -57,7 +57,7 @@ Le fichier `.env.example` livré liste les noms sans secrets. Dans Vercel, défi
 
 - `SASPAY_API_KEY`, `SASPAY_API_SECRET`, `SASPAY_WEBHOOK_SECRET`, `SASPAY_BASE_URL` — variables préparées mais insuffisantes seules; l’adaptateur SASPay demeure explicitement `false` tant que le contrat officiel de création et de signature webhook n’est pas fourni et validé. Le checkout est refusé même si ces champs sont renseignés.
 - `SUPABASE_SERVICE_ROLE_KEY` — serveur seulement si une fonction administrative le requiert; ne jamais préfixer `VITE_`.
-- `CRON_SECRET` — serveur seulement; protège `/api/cron/subscriptions` et `/api/cron/publish`.
+- `CRON_SECRET` — serveur seulement; protège `/api/cron/subscriptions`, `/api/cron/social-tokens`, `/api/cron/analytics` et `/api/cron/publish`.
 - `APP_URL` — origine publique prévue par les redirections serveur, notamment pour le futur adaptateur de paiement.
 - `VITE_ANALYTICS_ENDPOINT` et `VITE_ANALYTICS_WEBSITE_ID` — facultatives.
 
@@ -85,7 +85,7 @@ Le fichier `vercel.json` ne déclare volontairement aucun cron Vercel. La public
 Dans les secrets du dépôt GitHub, créer uniquement :
 
 - `TRAFFICFLOW_APP_URL` — URL HTTPS publique de TrafficFlow, sans slash final ;
-- `TRAFFICFLOW_CRON_SECRET` — exactement la même valeur que `CRON_SECRET` dans l’environnement serveur Vercel.
+- `TRAFFICFLOW_CRON_SECRET` — exactement la même valeur que `CRON_SECRET` dans l’environnement serveur Vercel. Ne jamais mettre cette valeur dans le dépôt GitHub.
 
 Les workflows utilisent `curl`, échouent si l’endpoint répond en erreur et disposent d’une concurrence séparée pour éviter deux exécutions simultanées du même job. Le serveur refuse tout appel sans `Authorization: Bearer CRON_SECRET`. GitHub Actions peut subir quelques minutes de retard ; le traitement atomique Supabase empêche les doublons. Une alternative compatible est cron-job.org avec les mêmes deux URLs et le même en-tête.
 
