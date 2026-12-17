@@ -111,7 +111,7 @@ async function callGroq(messages: AiMessages, env: AiProviderConfig, fetcher: Fe
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile",
+      model: env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b",
       messages: [
         { role: "system", content: messages.system },
         { role: "user", content: messages.user },

@@ -47,7 +47,7 @@ Le fichier `.env.example` livré liste les noms sans secrets. Dans Vercel, défi
 ### IA, si l’assistant est utilisé
 
 - `GEMINI_API_KEY` — fournisseur principal.
-- `GROQ_API_KEY` — solution de secours. Au moins un fournisseur doit être configuré; aucun secret n’est envoyé au navigateur.
+- `GROQ_API_KEY` — solution de secours. Au moins un fournisseur doit être configuré; aucun secret n’est envoyé au navigateur. Le modèle par défaut est `openai/gpt-oss-120b`; `GROQ_MODEL` est facultative si vous souhaitez en choisir un autre officiellement disponible.
 
 ### OAuth social et worker (variables seules insuffisantes)
 

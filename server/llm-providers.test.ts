@@ -47,7 +47,7 @@ describe("fournisseurs IA TrafficFlow", () => {
     expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
     expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer test-groq");
     const body = JSON.parse(String(init?.body));
-    expect(body.model).toBe("llama-3.3-70b-versatile");
+    expect(body.model).toBe("openai/gpt-oss-120b");
     expect(body.messages).toHaveLength(2);
   });
 
