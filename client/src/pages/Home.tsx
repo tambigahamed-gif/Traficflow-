@@ -314,11 +314,23 @@ export default function Home() {
     return () => { live = false; };
   }, [workspacesQuery]);
 
+  const latestFollowerSnapshots = useMemo(() => {
+    const metricKeys = ["followers_count", "follower_count", "followers", "page_follows", "subscribers"];
+    const latest = new Map<number, { date: string; value: number }>();
+    for (const row of snapshot.analyticsSnapshots) {
+      const key = metricKeys.find(name => typeof row.metrics?.[name] === "number");
+      if (!key) continue;
+      const value = Number(row.metrics[key]);
+      const previous = latest.get(row.social_account_id);
+      if (!previous || row.metric_date > previous.date) latest.set(row.social_account_id, { date: row.metric_date, value });
+    }
+    return latest;
+  }, [snapshot.analyticsSnapshots]);
   const accounts = useMemo(() => snapshot.accounts.map(row => ({
     id: row.id, displayName: row.display_name, handle: row.handle, platform: row.platform, niche: row.niche,
-    followers: row.followers, engagementRate: String(row.engagement_rate), isActive: row.is_active,
-    connectionStatus: row.connection_status === "error" ? "error" : row.connection_status, connectedAt: new Date(row.connected_at),
-  })), [snapshot.accounts]);
+    followers: latestFollowerSnapshots.get(row.id)?.value ?? row.followers, engagementRate: String(row.engagement_rate), isActive: row.is_active,
+    connectionStatus: row.connection_status, connectedAt: new Date(row.connected_at),
+  })), [snapshot.accounts, latestFollowerSnapshots]);
   const selectableAccounts = useMemo(() => accounts.filter(account => isSupportedSocialPlatform(account.platform)), [accounts]);
   const selectableAccountIds = useMemo(() => new Set(selectableAccounts.map(account => account.id)), [selectableAccounts]);
   const contentPosts = useMemo(() => snapshot.posts.filter(post => !post.social_account_id || selectableAccountIds.has(post.social_account_id)), [snapshot.posts, selectableAccountIds]);
@@ -635,7 +647,7 @@ function AccountsView({ accounts, workspaceName, loading, search, setSearch, pla
           <div className="account-workspace-label">Workspace · {workspaceName}</div>
           {retired ? <div className="retired-account-note">Statistiques et connexion masquées conformément au retrait de cette plateforme.</div> : <div className="account-stats"><div><b>{formatCount(account.followers)}</b><small>Abonnés</small></div><div><b>{Number(account.engagementRate).toFixed(1)}%</b><small>Engagement</small></div><div><b>{account.isActive ? "Actif" : "En pause"}</b><small>État du profil</small></div></div>}
         </div>
-        {retired ? <div className="account-card-foot retired-card-foot"><span>Fiche historique en lecture seule</span></div> : <><div className="account-card-foot"><button className="btn-small" onClick={() => onAssistant(account.id)}><Sparkles size={14} /> Assistant IA</button><button className={`switch ${account.isActive ? "on" : ""}`} role="switch" aria-checked={account.isActive} aria-label={`Activer ${account.displayName}`} onClick={() => onToggle(account.id, !account.isActive)}><i /></button></div><div className="account-last-sync"><Clock3 size={12} /> Ajouté le {dateLabel(account.connectedAt, { day: "numeric", month: "short", year: "numeric" })}<button disabled={connectBusyId === account.id || !canConnectAccount(account.id)} onClick={() => onConnect(account.id, account.platform)}>{connectBusyId === account.id ? <Loader2 className="spin" size={12} /> : <Link2 size={12} />}{canConnectAccount(account.id) ? `Connecter avec ${account.platform}` : "Droits de connexion requis"} <ArrowRight size={12} /></button></div></>}
+        {retired ? <div className="account-card-foot retired-card-foot"><span>Fiche historique en lecture seule</span></div> : <><div className="account-card-foot"><button className="btn-small" onClick={() => onAssistant(account.id)}><Sparkles size={14} /> Assistant IA</button><button className={`switch ${account.isActive ? "on" : ""}`} role="switch" aria-checked={account.isActive} aria-label={`Activer ${account.displayName}`} onClick={() => onToggle(account.id, !account.isActive)}><i /></button></div><div className="account-last-sync"><Clock3 size={12} /> Ajouté le {dateLabel(account.connectedAt, { day: "numeric", month: "short", year: "numeric" })}<button disabled={connectBusyId === account.id || !canConnectAccount(account.id)} onClick={() => onConnect(account.id, account.platform)}>{connectBusyId === account.id ? <Loader2 className="spin" size={12} /> : <Link2 size={12} />}{canConnectAccount(account.id) ? (account.connectionStatus === "connected" ? `Reconnecter ${account.platform}` : `Connecter avec ${account.platform}`) : "Droits de connexion requis"} <ArrowRight size={12} /></button></div></>}
       </div>;
     })}</div> : <div className="panel"><EmptyState icon={Users} title="Commencez par réunir vos profils" text="Ajoutez vos comptes à TrafficFlow pour leur attribuer une niche, un assistant dédié et un calendrier indépendant." action={<button className="btn-primary" onClick={onAdd}><Plus size={15} /> Ajouter mon premier compte</button>} /></div>}
   </>;
